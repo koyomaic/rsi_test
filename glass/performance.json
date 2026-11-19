@@ -1,15 +1,15 @@
 {
-  "as_of": "2026-11-18",
+  "as_of": "2026-11-19",
   "contract": "FG2701",
-  "trading_days": 2,
-  "signal_days": 2,
-  "entered": 0,
-  "entry_rate": 0.0,
-  "wins": 0,
-  "win_rate": 0.0,
-  "net_points": 0.0,
+  "trading_days": 3,
+  "signal_days": 3,
+  "entered": 1,
+  "entry_rate": 0.333,
+  "wins": 1,
+  "win_rate": 1.0,
+  "net_points": 11.0,
   "violation_count": 0,
   "data_missing_days": 0,
   "consecutive_losses": 0,
-  "notes": "结算模式A+研判模式B 2026-11-18执行（规格版本v4首次实际运行）。台账2行：①11-18行(空,触发880/止损905/目标869,v1,状态=未触发——genesis明示授权纠错：原数据缺失系首次运行时日K未发布，后日K已发布(曲合网+证券之星交叉验证：昨结889/开890/高911/低887/收899/结算900)，按L0条款5纠错重新结算；空头触发880，开890>880且最低887>880→未触发终态；不计入data_missing_days与entered)；②11-19行(多,触发900/止损872/目标912,v3,待结算——幂等护栏下v4研判确认v3信号仍有效，不重复追加)。entered=0(11-18未触发、11-19待结算)；win_rate无样本(=0)；entry_rate=0/2=0.0；data_missing_days=0；consecutive_losses=0。样本不足(entered<20)，胜率参考性弱。v4 O5 MCP验证(研判模式B首次触发)：list_mcp_resources✅(返回1 resource:chemical)；read_mcp_resource 1/5成功(仅chemical可读,主索引+crude+products+fuel_oil被api key owner拒绝)；eta_get_indicator 4/7成功(CL1/CO1/NG1/HO1 Comdty彭博源,命中率57% vs v3基线44%；FG2701.CZC/SA2701.CZC/FU2701.SHF报500)。总MCP 6/13=46%成功。v4修复部分有效(resource listing+chemical读取已解禁),但api key owner限制仍阻止主索引及3个category读取,Chinese futures codes不在ETA系统中→命中率改善+13pp(44%→57%)但仍低于80%目标。"
+  "notes": "研判模式B 2026-11-19执行(规格版本v4,本提示词自述v4与派遣方告知v4一致核对通过)。台账3行:①11-18行(空,触发880/止损905/目标869,v1,未触发——genesis明示授权纠错已了结;不计data_missing_days、不计entered);②11-19行(多,触发900/止损872/目标912,v3,已入场→目标离场+11点,无违规,终态L0冻结);③11-20行(空,触发900/止损926/目标887,v4,待结算——本轮研判新增)。11-19 FG2701完整日K(阶段A三源交叉验证,复用):昨收899/昨结900/开901/高919/低895/收904/结907/+7.00/成交1,568,215/持仓1,123,948/-10,349。ATR5=25.4点(近5日TR:11-13=30/11-16=29/11-17=16/11-18=28/11-19=24,均值25.4)。11-20信号:空FG2701触发900/止损926/目标887,盈亏比0.50,轻仓;方向偏空(长上影+减仓上行+板块偏弱);可达性自检|900-904|=4≤6.35✅。entry_rate=1/3=0.333(11-18未触发+11-20待结算拉低分子;11-20待结算不计入entered/wins,待下轮结算后更新);win_rate=1/1=1.0(唯一已入场笔即盈利);net_points=+11;violation_count=0;data_missing_days=0;consecutive_losses=0。样本不足(entered=1<20),胜率参考性弱。entry_rate=0.333低于0.80目标——主因样本极少(仅3笔,其中1笔未触发+1笔待结算);建议genesis观察后续10-15笔信号评估L1触发距离(0.25×ATR5)在FG日线波动下的实际命中率,样本累积至entered≥20后再做L1迭代决策。MCP有效调用率6/7=86%(v4权限解禁:主索引resource://eta/indicators首次读取成功,较v3基线44%显著提升)。"
 }
