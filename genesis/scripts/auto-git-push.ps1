@@ -22,10 +22,24 @@ Write-Output "check3 changes: $n file(s)"
 
 # --- Commit + push ---
 $date = Get-Date -Format "yyyy-MM-dd"
+$oldHead = git rev-parse --short HEAD 2>&1
 git add -A 2>&1 | Out-Null
-git commit -m "auto: daily evolution $date ($n files: settle/evolve/research/push)" 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) { Write-Output "ABORT: git add failed"; exit 1 }
+$commitOut = git commit -m "auto: daily evolution $date ($n files: settle/evolve/research/push)" 2>&1
+if ($LASTEXITCODE -ne 0) {
+  Write-Output "COMMIT_FAILED (old head $oldHead): $commitOut"
+  exit 1
+}
 $head = git rev-parse --short HEAD 2>&1
+if ($head -eq $oldHead) { Write-Output "COMMIT_FAILED: HEAD unchanged at $head"; exit 1 }
 # NOTE: git progress goes to stderr (PowerShell treats as error); use exit code instead of $?
-git push 2>&1 | Out-Null
-if ($LASTEXITCODE -ne 0) { Write-Output "git commit $head OK but PUSH FAILED - check network/credentials"; exit 1 }
+# Retry transient network failures (observed: Recv failure: Connection was aborted)
+$pushed = $false
+for ($i = 1; $i -le 3; $i++) {
+  git push 2>&1 | Out-Null
+  if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
+  Write-Output "push attempt $i failed; retrying..."
+  Start-Sleep -Seconds 5
+}
+if (-not $pushed) { Write-Output "git commit $head OK but PUSH FAILED after 3 attempts - check network/credentials"; exit 1 }
 Write-Output "git archived: $head pushed ($n files)"
