@@ -68,9 +68,18 @@
 
 **F1结论**：建成的是“可实装的方法契约与数据链”，不是已验证的盈利能力。框架权重、阈值和方向表现均待前瞻样本检验。
 
-### F2：核心 Skill 实装——当前待启动（2～3个自然日）
+### F2：核心 Skill 实装——F2-A 已完成，F2-B 进行中（2～3个自然日）
 
 详细任务书：`genesis/plans/f2-skill-implementation.md`。
+
+**F2-A 已完成（2026-11-20）**：
+
+- 九张 Skill 卡设计稿三轮静态评估 PASS（首轮 FAIL→第二轮 FAIL→第三轮 PASS）
+- 拆分部署于 `glass/skills/`，与设计稿逐字节一致 9/9
+- registry 已登记 `glass-skills v1.0 / probation`
+- 未改变 `glass-researcher v4` 行为
+
+**F2-B 当前任务**：起草 `glass-researcher v5` 变体，使研究员读取九张 Skill 卡并在研判流程中输出因子评分表。
 
 目标：把框架变成可重复执行、可独立复算的日度流程，而不是只增加文档。
 

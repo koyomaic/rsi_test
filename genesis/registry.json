@@ -112,6 +112,22 @@
         "eval": "genesis/reports/eval-glass-framework-v1-r2-20261119.md（PASS 6/6）+ genesis/reports/eval-glass-framework-v1-deploy-20261119.md（部署元数据PASS 4/4，除状态行外与已评估稿逐字节一致）",
         "note": "F1框架驱动阶段产物。首轮eval-glass-framework-v1-20261119.md为FAIL 4/6：派遣任务案例④oracle算术错误（正确C=0.80/S=1.375）+供给未知误归0的真实草案缺陷；失败稿保留为glass-framework.v1.fail1.20261119.md。修订供给/需求null、基差操作化、持仓置信度截断、小样本披露后复审PASS。当前仅为只读框架资产，不改变glass-researcher v4行为；F2实装和研究员v5必须另走完整变体协议"
       }
+    ],
+    "glass-skills": [
+      {
+        "version": "1.0",
+        "parent": null,
+        "asset_type": "skill-cards",
+        "status": "probation",
+        "file": "glass/skills/",
+        "source_draft": "genesis/variants/f2-skill-cards.v1.md",
+        "deployed_at": "2026-11-20",
+        "last_eval_at": "2026-11-20",
+        "goal": "把framework v1.0的方法契约拆解为九张可独立核对、可拆分部署的玻璃研究员核心Skill卡，使F2实装的输入契约、评分规则、缺失分支与输出字段逐卡可复算",
+        "metrics": "九卡齐全且每卡十节结构完整；与framework零漂移（四因子23/23行评分表、G5/G6逐字复写、成本/持仓schema边界）；指定样例11/11独立复算一致；非meta实测特征值0命中；拆分部署与设计稿逐字节一致9/9",
+        "eval": "genesis/reports/eval-f2-skill-cards-v1-r3-20261120.md（PASS 5/5）+ genesis/reports/eval-f2-skill-cards-v1-split-20261120.md（拆分零改写PASS 5/5，9/9逐字节一致）",
+        "note": "F2-A阶段产物。首轮FAIL 1/5（G5/G6缺失、实测值重合、供给未知误归0、静态边界缺失），第二轮FAIL 4/5（G5/G6未逐字复写），第三轮归一为framework §8.2原文后PASS。九卡拆分部署于glass/skills/并附README索引；仅为只读方法资产，不改变glass-researcher v4行为；F2-B v5变体须另走完整协议"
+      }
     ]
   }
 }
