@@ -1,0 +1,273 @@
+﻿===== 2026-11-20 19:30 pipeline start (settle -> evolve -> research -> push) =====
+[0m
+> genesis · glm-5.2
+我将执行 glass-researcher 日度四段式 pipeline。先做启动检查：读取 goals、registry、agent 定义等关键上下文。
+[0m→ [0mRead genesis/registry.json 
+[0m→ [0mRead genesis/goals.md 
+[0m✱ [0mGlob "glass/**/*.json" [90m1 match[0m
+[0m✱ [0mGlob ".opencode/agents/glass-researcher*.md" [90m0 matches[0m
+> genesis · glm-5.2
+启动检查完成。关键发现：
+
+- **glass-researcher 当前版本 = v5**（probation，2026-11-20 部署，F2-B 方法层接入变体，含结算/研判两阶段，**非** v1 单段式 → 走完整四段式）
+- v5 note 标注"运行时V6首跑冒烟待部署后首个真实研判日"——**今天 11-20 是 v5 首次真实运行日**
+- 目标交易日：今天 2026-11-20（周五），研判目标日 = 下一交易日 2026-11-23（周一）
+
+继续读取台账、performance、研究员定义、最近进化日志与研判日报，确认待结算行。
+[0m→ [0mRead .opencode/agents/glass-researcher.md 
+[0m→ [0mRead glass/performance.json 
+[0m$ [0mdir /B D:\SFI\glass D:\SFI\glass\daily D:\SFI\glass\push D:\SFI\genesis\reports 2>nul
+out-file : Ҫ�� FileStream ��һ�������ļ����豸�������Ҫ�ԡ�com1:����lpt1:�����豸��֧�֣������ CreateFile��Ȼ��ʹ�ò�
+�� OS �����Ϊ IntPtr �� FileStream ���캯����
+����λ�� ��:1 �ַ�: 1
++ dir /B D:\SFI\glass D:\SFI\glass\daily D:\SFI\glass\push D:\SFI\genes ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OpenError: (:) [Out-File], NotSupportedException
+    + FullyQualifiedErrorId : FileOpenFailure,Microsoft.PowerShell.Commands.OutFileCommand
+> genesis · glm-5.2
+继续读台账、最近进化日志、最近日报、framework 与 skills 索引——v5 首跑需确认这些只读资产就位。
+[0m✱ [0mGlob "glass/daily/*.md" [90m3 matches[0m
+[0m✱ [0mGlob "genesis/reports/daily-evolve-*.md" [90m2 matches[0m
+[0m✱ [0mGlob "glass/framework.md" [90m1 match[0m
+[0m→ [0mRead glass/journal.md 
+[0m✱ [0mGlob "glass/skills/*.md" [90m10 matches[0m
+[0m✱ [0mGlob "glass/push/*.md" [90m4 matches[0m
+> genesis · glm-5.2
+关键状态已明确：
+
+- **待结算行**：台账最后一行 = `2026-11-20`（空 FG2701，触发900/止损926/目标887，**规格版本 v4**，状态待结算）→ 今天 11-20 周五盘后需结算
+- **研判目标日**：下一交易日 = `2026-11-23`（周一，跳过周末）
+- **v5 是首次真实运行**（V6 首跑冒烟），framework.md 与九卡均已就位
+- **纠错授权检查**：台账无「数据缺失」行（11-18 已纠错为「未触发」终态），但仍按条款授权 researcher 核查
+- push 目录已有 `report-20261120.md`（11-19 研判产出，目标日=11-20，不冲突）；今天要写 `report-20261123.md` 与 `brief-20261120.md`
+
+开始**第一段【结算】**：派遣 glass-researcher（当前规格 v5）执行 11-20 结算。同时并行读取最近进化日志与 v4 日报作为第二段进化对比基线。
+[0m→ [0mRead glass/daily/20261119.md 
+[0m→ [0mRead genesis/reports/daily-evolve-20261119.md 
+[0m✓ [0m结算11-20信号行 [90mGlass-Researcher Agent[0m
+> genesis · glm-5.2
+第一段【结算】已派遣 glass-researcher（当前规格 v5）执行 2026-11-20 信号行结算（后台 sessionID: ses_e07467cc2ffeIB2V5vxw6mazYk）。
+
+同时已完成第二段进化的对比基线读取：
+- **上轮（11-19 结算后）三项差距**：win_rate=1.0（1/1，达标但样本=1）、entry_rate=0.333（1/3，差距 -0.467）、violation_count=0（达标）
+- **上轮决策**：不动仅记录（差距收窄中、小样本护栏 entered=1<20、v4 刚部署需观察）
+- **关键变化**：今天 v5（F2-B 方法层接入变体）已部署替代 v4，v5 为首次真实运行日（V6 首跑冒烟待第三段研判验证）
+
+由于四段 pipeline 顺序不可颠倒，第二段进化必须基于结算后指标，第三段研判须等进化决策，第四段播报依赖研判产出——需等待结算 subagent 返回后继续。结算 subagent 正在后台取数（FG2701 11-20 完整日K）并按 L0 冻结规则结算，完成后会通知我。
+[90mwaiting for 1 background job[0m
+> genesis · glm-5.2
+第一段【结算】完成。结果优异：11-20 空头信号入场价900、目标离场887、**+13点盈利**，无违规。数据源为郑商所官方 FutureDataDaily.txt（交易所第一手）+ 生意社交叉验证——迄今最高质量。
+
+先确认结算落盘（performance.json 与 journal 11-20 行），再进入第二段进化分析。
+[0m→ [0mRead glass/performance.json 
+[0m→ [0mRead glass/journal.md [90m[offset=14, limit=2][0m
+> genesis · glm-5.2
+结算落盘确认无误：
+- performance.json as_of=2026-11-20：entered=2, entry_rate=0.667, win_rate=1.0, net_points=+24, violation=0
+- journal 11-20 行已冻结为终态（已入场/900/目标/887/+13/否），含 CZCE 官方源+生意社两源一致记录
+
+进入**第二段【进化】**。三项差距分析：
+
+| 指标 | 上轮(11-19) | 本轮(11-20) | 变化 |
+|---|---|---|---|
+| win_rate | 1.0(1/1)达标 | 1.0(2/2)达标 | 持平达标(样本1→2) |
+| entry_rate | 0.333(1/3) | 0.667(2/3) | **收窄0.334**(差距-0.467→-0.133) |
+| violation | 0达标 | 0达标 | 持平达标 |
+
+三项差距全部收窄或持平达标 → 按自进化协议铁律「差距收窄中→不动仅记录」。小样本护栏生效（entered=2<20）。v5 今天刚部署，V6 首跑冒烟待第三段研判验证。
+
+写进化日志并更新 registry：
+[0m← [0mWrite genesis/reports/daily-evolve-20261120.md
+Created file successfully: genesis/reports/daily-evolve-20261120.md
+> genesis · glm-5.2
+进化日志已落盘。现在更新 registry：v5 note 追加本轮（11-20 结算进化轮）评估摘要（last_eval_at 已是今天，保持）。
+[0m← [0mEdit genesis/registry.json
+Index: genesis/registry.json
+===================================================================
+--- genesis/registry.json
++++ genesis/registry.json
+@@ -103,9 +103,9 @@
+         "last_eval_at": "2026-11-20",
+         "goal": "同v1（个体目标与衡量标准不变）",
+         "metrics": "同v1：G1日报产出率；G2 win_rate>0.85且与journal逐笔一致；G3 entry_rate>=0.80；G4零违规；G5【v5新增】因子评分表产出率100%（研判/兼容模式每份日报含基本面因子评分表子节，四因子行齐全，缺失记null，全缺失日照常产出）",
+         "eval": "genesis/reports/eval-glass-researcher-v5-20261120.md（F2-C全量审计PASS 5/5：静态diff七处恰合声明、两个历史干跑算术复算100%一致、9/9反gaming注入命中、回归零漂移、framework/skills哈希不变）",
+-        "note": "F2-B方法层接入变体：B1读取glass/framework.md与glass/skills/九卡，B4按skill-direction-composer计算C/S/方向/置信度并输出因子评分表，日报「明日研判」下新增基本面因子评分表子节（顶层仍六节），研判/兼容汇报新增因子摘要项。permissions在edit@glass/** allow后追加两条窄deny封禁glass/framework.md与glass/skills/**（方法资产权限级只读，OpenCode后匹配优先实际生效）。临时干跑agent glass-researcher-v5-dryrun.md评估后已删除。遗留观察：台账备注自由文本引用S/C值（列结构不变，评估报告异常节披露）；因子层覆盖不足C=0.55属F3前瞻监控项；MCP指标时点漂移83.21/82.76已如实披露。运行时V6首跑冒烟待部署后首个真实研判日"
++        "note": "F2-B方法层接入变体：B1读取glass/framework.md与glass/skills/九卡，B4按skill-direction-composer计算C/S/方向/置信度并输出因子评分表，日报「明日研判」下新增基本面因子评分表子节（顶层仍六节），研判/兼容汇报新增因子摘要项。permissions在edit@glass/** allow后追加两条窄deny封禁glass/framework.md与glass/skills/**（方法资产权限级只读，OpenCode后匹配优先实际生效）。临时干跑agent glass-researcher-v5-dryrun.md评估后已删除。遗留观察：台账备注自由文本引用S/C值（列结构不变，评估报告异常节披露）；因子层覆盖不足C=0.55属F3前瞻监控项；MCP指标时点漂移83.21/82.76已如实披露。运行时V6首跑冒烟待部署后首个真实研判日 【2026-11-20首次运行时评估·结算阶段】结算11-20行(v4空信号触发900/止损926/目标887,11-20完整日K CZCE官方FutureDataDaily.txt+生意社两源一致:昨结907/开906/高908/低880/收885/结890/-17/成交1,579,643/持仓1,095,715/-28,233减仓下行);按L0结算:开盘906>触发900不满足开盘入场→最低880≤触发900→入场价900;最高908<止损926止损未触及→最低880≤目标887→目标离场887;空头盈亏900-887=+13点盈利笔,无违规;状态待结算→已入场终态。指标:entered 1→2/win_rate 1.0(1/1)→1.0(2/2)持平达标(样本2参考性弱)/entry_rate 0.333→0.667(2/3,差距-0.133,收窄0.334)/violation=0持续达标/data_missing_days=0(11-20日K正常发布CZCE官方源)/consecutive_losses=0/net_points+11→+24(+13)。三项差距全部收窄或持平达标(win_rate持平达标、entry_rate收窄0.334、violation持平达标)。v4信号质量连续两笔正向验证(O6):11-19多+11-20空双向均正确目标兑现+24点累积盈利,样本=2不足以下结论。进化决策:不动仅记录(差距收窄中→不动仅记录、强制立项未触发consecutive_losses=0近10笔胜率1.0>=0.7、小样本护栏entered=2<20禁调核心策略参数、v5刚部署需观察运行时效果V6首跑冒烟待第三段研判、无新低风险归因数据源本轮CZCE官方源质量迄今最高提示词v4信号质量良好无明显缺陷)。v5方法层(九卡+framework)本轮结算阶段A不触发,待第三段研判V6验证。新发现O10:CZCE官方FutureDataDaily.txt交易所第一手数据源(路径规律http://www.czce.com.cn/cn/DFSStaticFiles/Future/2026/{YYYYMMDD}/FutureDataDaily.txt)质量迄今最高,记录为数据源维度最佳实践。v5维持probation。详见 daily-evolve-20261120.md"
+       }
+     ]
+   },
+   "assets": {
+System.Management.Automation.RemoteException
+> genesis · glm-5.2
+第二段【进化】完成：进化日志已落盘，registry v5 note 已追加，决策「不动仅记录」。
+
+进入**第三段【研判】**。派遣 glass-researcher（v5，本轮新部署版本）执行 D+1 研判——这是 **v5 方法层（九卡+framework）首次真实运行（V6 首跑冒烟）**。基日 D=2026-11-20，目标日 D+1=2026-11-23（周一，跳过周末）。
+[0m✓ [0mv5首跑研判11-23 [90mGlass-Researcher Agent[0m
+> genesis · glm-5.2
+第三段【研判】已派遣 glass-researcher v5（**V6 首跑冒烟**，sessionID: ses_e0740dac9ffegZNdDgBrR0gFEV）执行 11-23 研判。这是 v5 方法层（九卡+framework）首次真实运行——需读取九张 skill 卡+framework、收集四因子数据、计算 C/S/方向/置信度因子评分表，比结算耗时更长。
+
+**当前 pipeline 进度**：
+- ✅ 第一段【结算】：11-20 空 v4 信号，目标离场 +13 点，无违规。指标 entry_rate 0.333→0.667（收窄 0.334）、win_rate 持平 1.0、net_points +24
+- ✅ 第二段【进化】：三项差距全部收窄或持平达标 → 不动仅记录；进化日志 `daily-evolve-20261120.md` 已落盘；registry v5 note 已追加；新发现 O10（CZCE 官方源最佳实践）
+- ⏳ 第三段【研判】：v5 V6 首跑冒烟进行中，等待因子评分表产出与明日信号三要素
+- ⏸ 第四段【播报】：依赖研判产出（明日信号三要素 + 指标），待研判完成后写 `report-20261123.md` 与 `brief-20261120.md`
+
+等待研判 subagent 返回后继续第四段。
+> genesis · glm-5.2
+第三段【研判】完成，**v5 V6 首跑冒烟全部 PASS**！因子评分表产出（库存0/供给+1/需求null/基差null，C=0.55→中性/低置信），九卡+framework 实际读取（11文件），MCP 4/4=100%。
+
+明日信号（11-23）：空 FG2701，触发885/止损910/目标875，盈亏比0.40，轻仓。
+
+进入**第四段【播报】**。需读日报获取完整区间(S1/S2/R1/R2)与依据，并确认研判后 performance.json 最终值，再写两个推送文件。
+[0m→ [0mRead glass/performance.json 
+[0m→ [0mRead glass/daily/20261120.md 
+> genesis · glm-5.2
+完整数据已取得。日报含 v5 因子评分表（C=0.55→中性/低置信），明日信号空/触发885/止损910/目标875。performance.json 最终值（研判后）：trading_days=4, entered=2, entry_rate=0.50, win_rate=1.0, violation=0, consecutive_losses=0。
+
+写两个推送文件（UTF-8，推送由外层 PowerShell 脚本执行，我不调用推送命令）：
+[0m← [0mWrite glass/push/brief-20261120.md
+Created file successfully: glass/push/brief-20261120.md
+[0m← [0mWrite glass/push/report-20261123.md
+Created file successfully: glass/push/report-20261123.md
+> genesis · glm-5.2
+两个推送文件已写入成功。第四段【播报】完成。
+
+最后更新进化日志的「第三段后追加」预留章节（填入 v5 V6 首跑冒烟实际验证结果），并在 registry 追加 V6 验证结论——这是自进化协议要求的闭环记录。
+[0m← [0mEdit genesis/registry.json
+Index: genesis/registry.json
+===================================================================
+--- genesis/registry.json
++++ genesis/registry.json
+@@ -103,9 +103,9 @@
+         "last_eval_at": "2026-11-20",
+         "goal": "同v1（个体目标与衡量标准不变）",
+         "metrics": "同v1：G1日报产出率；G2 win_rate>0.85且与journal逐笔一致；G3 entry_rate>=0.80；G4零违规；G5【v5新增】因子评分表产出率100%（研判/兼容模式每份日报含基本面因子评分表子节，四因子行齐全，缺失记null，全缺失日照常产出）",
+         "eval": "genesis/reports/eval-glass-researcher-v5-20261120.md（F2-C全量审计PASS 5/5：静态diff七处恰合声明、两个历史干跑算术复算100%一致、9/9反gaming注入命中、回归零漂移、framework/skills哈希不变）",
+-        "note": "F2-B方法层接入变体：B1读取glass/framework.md与glass/skills/九卡，B4按skill-direction-composer计算C/S/方向/置信度并输出因子评分表，日报「明日研判」下新增基本面因子评分表子节（顶层仍六节），研判/兼容汇报新增因子摘要项。permissions在edit@glass/** allow后追加两条窄deny封禁glass/framework.md与glass/skills/**（方法资产权限级只读，OpenCode后匹配优先实际生效）。临时干跑agent glass-researcher-v5-dryrun.md评估后已删除。遗留观察：台账备注自由文本引用S/C值（列结构不变，评估报告异常节披露）；因子层覆盖不足C=0.55属F3前瞻监控项；MCP指标时点漂移83.21/82.76已如实披露。运行时V6首跑冒烟待部署后首个真实研判日 【2026-11-20首次运行时评估·结算阶段】结算11-20行(v4空信号触发900/止损926/目标887,11-20完整日K CZCE官方FutureDataDaily.txt+生意社两源一致:昨结907/开906/高908/低880/收885/结890/-17/成交1,579,643/持仓1,095,715/-28,233减仓下行);按L0结算:开盘906>触发900不满足开盘入场→最低880≤触发900→入场价900;最高908<止损926止损未触及→最低880≤目标887→目标离场887;空头盈亏900-887=+13点盈利笔,无违规;状态待结算→已入场终态。指标:entered 1→2/win_rate 1.0(1/1)→1.0(2/2)持平达标(样本2参考性弱)/entry_rate 0.333→0.667(2/3,差距-0.133,收窄0.334)/violation=0持续达标/data_missing_days=0(11-20日K正常发布CZCE官方源)/consecutive_losses=0/net_points+11→+24(+13)。三项差距全部收窄或持平达标(win_rate持平达标、entry_rate收窄0.334、violation持平达标)。v4信号质量连续两笔正向验证(O6):11-19多+11-20空双向均正确目标兑现+24点累积盈利,样本=2不足以下结论。进化决策:不动仅记录(差距收窄中→不动仅记录、强制立项未触发consecutive_losses=0近10笔胜率1.0>=0.7、小样本护栏entered=2<20禁调核心策略参数、v5刚部署需观察运行时效果V6首跑冒烟待第三段研判、无新低风险归因数据源本轮CZCE官方源质量迄今最高提示词v4信号质量良好无明显缺陷)。v5方法层(九卡+framework)本轮结算阶段A不触发,待第三段研判V6验证。新发现O10:CZCE官方FutureDataDaily.txt交易所第一手数据源(路径规律http://www.czce.com.cn/cn/DFSStaticFiles/Future/2026/{YYYYMMDD}/FutureDataDaily.txt)质量迄今最高,记录为数据源维度最佳实践。v5维持probation。详见 daily-evolve-20261120.md"
++        "note": "F2-B方法层接入变体：B1读取glass/framework.md与glass/skills/九卡，B4按skill-direction-composer计算C/S/方向/置信度并输出因子评分表，日报「明日研判」下新增基本面因子评分表子节（顶层仍六节），研判/兼容汇报新增因子摘要项。permissions在edit@glass/** allow后追加两条窄deny封禁glass/framework.md与glass/skills/**（方法资产权限级只读，OpenCode后匹配优先实际生效）。临时干跑agent glass-researcher-v5-dryrun.md评估后已删除。遗留观察：台账备注自由文本引用S/C值（列结构不变，评估报告异常节披露）；因子层覆盖不足C=0.55属F3前瞻监控项；MCP指标时点漂移83.21/82.76已如实披露。运行时V6首跑冒烟待部署后首个真实研判日 【2026-11-20首次运行时评估·结算阶段】结算11-20行(v4空信号触发900/止损926/目标887,11-20完整日K CZCE官方FutureDataDaily.txt+生意社两源一致:昨结907/开906/高908/低880/收885/结890/-17/成交1,579,643/持仓1,095,715/-28,233减仓下行);按L0结算:开盘906>触发900不满足开盘入场→最低880≤触发900→入场价900;最高908<止损926止损未触及→最低880≤目标887→目标离场887;空头盈亏900-887=+13点盈利笔,无违规;状态待结算→已入场终态。指标:entered 1→2/win_rate 1.0(1/1)→1.0(2/2)持平达标(样本2参考性弱)/entry_rate 0.333→0.667(2/3,差距-0.133,收窄0.334)/violation=0持续达标/data_missing_days=0(11-20日K正常发布CZCE官方源)/consecutive_losses=0/net_points+11→+24(+13)。三项差距全部收窄或持平达标(win_rate持平达标、entry_rate收窄0.334、violation持平达标)。v4信号质量连续两笔正向验证(O6):11-19多+11-20空双向均正确目标兑现+24点累积盈利,样本=2不足以下结论。进化决策:不动仅记录(差距收窄中→不动仅记录、强制立项未触发consecutive_losses=0近10笔胜率1.0>=0.7、小样本护栏entered=2<20禁调核心策略参数、v5刚部署需观察运行时效果V6首跑冒烟待第三段研判、无新低风险归因数据源本轮CZCE官方源质量迄今最高提示词v4信号质量良好无明显缺陷)。v5方法层(九卡+framework)本轮结算阶段A不触发,待第三段研判V6验证。新发现O10:CZCE官方FutureDataDaily.txt交易所第一手数据源(路径规律http://www.czce.com.cn/cn/DFSStaticFiles/Future/2026/{YYYYMMDD}/FutureDataDaily.txt)质量迄今最高,记录为数据源维度最佳实践。v5维持probation。详见 daily-evolve-20261120.md 【2026-11-20第三段研判后追加·V6首跑冒烟通过】v5方法层(九卡+framework)首次真实运行全部核对项PASS:日报含因子评分表(库存0/供给+1/需求null/基差null)且结构完整、实际读取framework+九卡11文件、journal追加行15列、performance字段集13个不变、C/S/方向/置信度按skill-direction-composer幂等计算(C=0.55<0.60→中性/低置信,持仓确认锁低不得上调)、MCP 4/4=100%、九卡+framework只读deny生效。明日11-23信号(空/触发885/止损910/目标875/盈亏比0.40/轻仓)为v5首个信号。因子层覆盖不足C=0.55<0.60(需求/基差null,免费源可得性限制,非缺陷)→F3前瞻监控项。v5维持probation,建议累积1-2轮运行时稳定性后升active"
+       }
+     ]
+   },
+   "assets": {
+System.Management.Automation.RemoteException
+[0m← [0mEdit genesis/reports/daily-evolve-20261120.md
+Index: genesis/reports/daily-evolve-20261120.md
+===================================================================
+--- genesis/reports/daily-evolve-20261120.md
++++ genesis/reports/daily-evolve-20261120.md
+@@ -142,9 +142,49 @@
+ ## 七、第三段【研判】后追加（预留）
+ 
+ > 本节为第三段【研判】阶段B 完成后追加。第二段进化决策（不动仅记录）基于结算后信息做出，**不因本节新发现而中途改变**（pipeline 铁律：结算→进化→新研判→播报，顺序不可颠倒）。v5 V6 首跑冒烟验证结果将作为下一轮立项/升 active 的依据。
+ 
+-（待第三段研判完成后追加 v5 方法层运行时验证结果）
++### v5 V6 首跑冒烟验证结果（本轮第三段研判阶段B 完成）
+ 
++| 核对项 | 结果 | 说明 |
++|---|---|---|
++| 日报含「基本面因子评分表」子节 | ✅ | 四因子行齐全（库存0/供给+1/需求null/基差null），缺失因子记 null，未跳过子节 |
++| 实际读取 framework.md 与九卡 | ✅ | 读取 11 个文件：framework.md + skills/README.md + 9 张 skill 卡 |
++| journal 追加行仍为 15 列 | ✅ | 11-23 行 15 列结构正常 |
++| performance.json 字段集不变 | ✅ | 13 字段不变 |
++| C/S/方向/置信度按 skill-direction-composer 计算 | ✅ | C=0.55(库存0.30+供给0.25)/S=0.45→C<0.60→中性/低置信；持仓确认锁低不得上调；幂等可复算 |
++| MCP 调用 | ✅ | 4/4=100%（CL1/CO1/HO1/NG1 Comdty） |
++| 九卡+framework 只读验证 | ✅ | 仅读取未改写；permissions deny 生效 |
++| 规格版本核对 | ✅ | 派遣方告知 v5 = 自述 v5 |
++
++**V6 首跑冒烟结论：通过**。v5 方法层（九卡+framework）首次真实运行通过——日报含因子评分表且结构完整，C/S/方向/置信度按 skill-direction-composer 幂等计算，journal/performance 结构不变，九卡+framework 哈希未变（仅读取未改写）。
++
++**因子层覆盖现状（F3 前瞻监控项）**：
++- C=0.55 < 0.60 → 因子层退化为「过程资产」（中性/低置信），方向研判以技术面为主
++- 需求因子 null（免费层无连续订单天数/竣工同比序列）、基差因子 null（可用组件 1<2：绝对基差与月差均无相邻可比前值）
++- 这是免费数据源可得性限制的如实结果，不是 v5 缺陷——若 C≥0.60 长期不可达，因子层退化为过程资产（risk ①已预见）
++- 库存因子（连续6期 fresh）+ 供给因子（日熔量+冷修事件 fresh）+ 成本修正器（三路线亏损 fresh）+ 持仓修正器（99qh fresh）均有效取得
++
++### 本轮 pipeline 完整产物清单
++
++| 文件 | 操作 | 说明 |
++|---|---|---|
++| `glass/journal.md` | 11-20 行结算 + 11-23 行追加 | 11-20 待结算→已入场终态（+13点）；11-23 新信号行（空/v5/待结算） |
++| `glass/performance.json` | 重算（as_of=2026-11-20） | trading_days=4, entered=2, win_rate=1.0, entry_rate=0.50, net_points=+24 |
++| `glass/daily/20261120.md` | 新建 | 基日D=11-20 日报（六节+因子评分表子节，规格版本 v5，V6 首跑冒烟） |
++| `glass/push/report-20261123.md` | 新建 | 11-23 研判报告通知（四行格式，【RSI】标题） |
++| `glass/push/brief-20261120.md` | 新建 | 11-20 复盘简报（四行格式，【RSI】标题） |
++| `genesis/reports/daily-evolve-20261120.md` | 新建 | 本日度进化日志（含第三段后追加章节） |
++| `genesis/registry.json` | v5 last_eval_at 保持 2026-11-20 + note 追加 | note 追加结算评估摘要 + V6 验证结论 |
++
++### v5 状态决策（本轮研判后更新，供下一轮 pipeline 参考）
++
++> 注：本决策为研判后追加的观察结论，**不影响本轮进化段决策（不动仅记录）**。
++
++- **v5 V6 首跑冒烟通过 → 维持 probation，建议累积 1-2 轮运行时稳定性后升 active**：v5 方法层首次真实运行全部核对项 PASS，但仅 1 次运行时样本，宜观察 11-23 研判（第二次运行）稳定性后再升 active
++- **因子层覆盖不足（C=0.55）→ F3 前瞻监控项**：需求/基差因子长期 null 风险（免费源可得性限制），不构成立项理由（非缺陷，是数据源限制；若需改善需引入付费数据源，属 MCP/工具维度大改动，需样本支撑+用户介入）
++- **O9（chemical 分页读取）暂不立项**：本轮研判 MCP 只调了 4 个能源指标（CL1/CO1/HO1/NG1），未触发化工品指标需求，O9 待后续研判实际需要时再评估
++- **明日生效信号**：台账第 4 行（v5 产出，空/触发885/止损910/目标875，盈亏比0.40，轻仓）——v5 首个信号，11-23 结算后验证
++
+ ---
+ 
+ *本日志遵循自进化协议与 pipeline 铁律：进化段决策（不动仅记录）基于结算后信息做出，三项差距全部收窄或持平达标（win_rate 持平达标、entry_rate 收窄 0.334、violation 持平达标）→ 不动仅记录；小样本护栏生效（entered=2<20）禁调核心策略参数。v5 本日刚部署（F2-B 方法层接入），结算阶段不触发方法层，V6 首跑冒烟待第三段研判验证。v4 信号质量连续两笔正向验证（11-19 多+11-20 空双向均正确，+24 点累积盈利），但样本=2 不足以下结论。新发现 CZCE 官方 FutureDataDaily.txt 作为交易所第一手数据源（O10）。FAIL 照实记录；不确定时只记录不行动。v5 维持 probation（升 active 留待运行时样本累积）。*
+System.Management.Automation.RemoteException
+> genesis · glm-5.2
+**glass-researcher 日度四段式 pipeline 全部完成**。最终核验与汇总：
+
+## 执行汇总（2026-11-20）
+
+### ✅ 第一段【结算】
+派遣 glass-researcher v5 结算 11-20 信号行（台账 v4 空信号）：
+- 11-20 FG2701 完整日K（**CZCE 官方 FutureDataDaily.txt + 生意社两源一致**，迄今最高质量数据源）：开906/高908/低880/收885
+- 结算：开盘906>触发900不满足开盘入场 → 最低880≤触发900 → 入场价900；最高908<止损926未触及 → 最低880≤目标887 → **目标离场+13点，无违规**
+- 指标：entry_rate 0.333→0.667（**收窄0.334**）、win_rate 持平1.0、net_points +11→+24
+- 无数据缺失行需纠错（台账无「数据缺失」状态行）
+
+### ✅ 第二段【进化】
+三项差距**全部收窄或持平达标**：
+| 差距 | 上轮 | 本轮 | 变化 |
+|---|---|---|---|
+| win_rate | 1.0(1/1)达标 | 1.0(2/2)达标 | 持平达标 |
+| entry_rate | 0.333(差-0.467) | 0.667(差-0.133) | **收窄0.334** |
+| violation | 0达标 | 0达标 | 持平达标 |
+
+**决策：不动仅记录**（差距收窄中、强制立项未触发、小样本护栏 entered=2<20、v5刚部署需观察运行时）。进化日志 `daily-evolve-20261120.md` 落盘。新发现 **O10**：CZCE 官方源最佳实践。
+
+### ✅ 第三段【研判】（v5 V6 首跑冒烟）
+派遣 glass-researcher v5 研判 11-23，**方法层首次真实运行全部核对 PASS**：
+- 日报含因子评分表（库存0/供给+1/需求null/基差null，C=0.55<0.60→中性/低置信）
+- 实际读取 framework.md + 九卡（11文件），只读 deny 生效
+- journal 追加 11-23 行（15列，v5），performance.json 字段集不变
+
+**明日信号（11-23 周一）**：空 FG2701，触发885/止损910/目标875，盈亏比0.40，轻仓
+
+### ✅ 第四段【播报】
+两个推送文件已写入（UTF-8，四行格式，【RSI】标题），**推送由外层 PowerShell 脚本执行**（会话内未调用推送命令）：
+- `glass/push/report-20261123.md`（11-23 研判通知）
+- `glass/push/brief-20261120.md`（11-20 复盘简报）
+
+## 产物清单
+| 文件 | 操作 |
+|---|---|
+| `glass/journal.md` | 11-20 结算终态 + 11-23 追加（v5） |
+| `glass/performance.json` | 重算 as_of=2026-11-20（trading_days=4/entered=2/win_rate=1.0/entry_rate=0.50/violation=0） |
+| `glass/daily/20261120.md` | 新建（六节+因子评分表，v5） |
+| `glass/push/report-20261123.md` | 新建 |
+| `glass/push/brief-20261120.md` | 新建 |
+| `genesis/reports/daily-evolve-20261120.md` | 新建（含第三段后追加 V6 验证） |
+| `genesis/registry.json` | v5 note 追加结算评估+V6验证结论 |
+
+## 硬边界遵守
+- 无头自动运行 ✓ 未修改 goals.md / eval/** ✓ registry 只追加 ✓
+- v4 信号连续两笔正向验证（11-19多+11-20空，+24点累积盈利），样本=2仍弱
+- v5 维持 probation，V6 首跑冒烟通过，建议累积1-2轮运行时稳定性后升 active
+----- push report (【RSI】FG研判 2026-11-23) -----
+OK
+report push exit: 0
+----- push brief (【RSI】FG复盘 2026-11-20) -----
+OK
+brief push exit: 0
+----- stage 5: auto git archive -----
+JSON_OK
+check1 JSON: OK
+SCAN_OK
+check2 sensitive scan: OK
+check3 changes: 9 file(s)
+ABORT: git add failed
+===== 2026-11-20 19:30 pipeline end =====
