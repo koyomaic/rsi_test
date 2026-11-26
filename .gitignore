@@ -1,0 +1,4 @@
+﻿
+# imported external data: keep large seat member files out of git (hashes in SHA256SUMS.json)
+glass/research/imported-data/seats/seat_member_history.json
+glass/research/imported-data/seats/seat_member_history_pre2015.json

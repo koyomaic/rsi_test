@@ -1,0 +1,277 @@
+{
+  "generated_at": "2026-11-26 08:56:29",
+  "script": "genesis/scripts/g5g6-metrics.js",
+  "framework_ref": "glass/framework.md §8.2（G5/G6 逐字口径）",
+  "adopted_practices": "Winkler(α=0.1) + 朴素基线 + 分层一致性统计（吸收自 fg_researcher 双轨实践）",
+  "price_sources": "20261104←表:20261118.md | 20261105←表:20261118.md | 20261106←表:20261118.md | 20261109←表:20261118.md | 20261110←表:20261118.md | 20261111←表:20261118.md | 20261112←表:20261118.md | 20261113←表:20261119.md | 20261116←表:20261120.md | 20261117←表:20261123.md | 20261118←表:20261124.md | 20261119←A式:20261119.md | 20261120←A式:20261120.md | 20261123←A式:20261123.md | 20261124←A式:20261124.md | 20261125←A式:20261125.md",
+  "days": [
+    {
+      "pred_date": "20261117",
+      "target_date": "20261118",
+      "direction": "偏空",
+      "fundamental": null,
+      "layer": "无基本面层",
+      "base_close": 883,
+      "target": {
+        "o": 890,
+        "h": 911,
+        "l": 887,
+        "c": 899
+      },
+      "base_src": "表:20261123.md",
+      "tgt_src": "表:20261124.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": true,
+        "correct": false
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.4167,
+        "contained": false
+      },
+      "range": [
+        872,
+        897
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 65,
+      "naive_range": [
+        881,
+        897
+      ],
+      "naive_winkler": 56,
+      "naive_covered": false
+    },
+    {
+      "pred_date": "20261118",
+      "target_date": "20261119",
+      "direction": "偏多",
+      "fundamental": null,
+      "layer": "无基本面层",
+      "base_close": 899,
+      "target": {
+        "o": 901,
+        "h": 919,
+        "l": 895,
+        "c": 904
+      },
+      "base_src": "表:20261124.md",
+      "tgt_src": "A式:20261119.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": true,
+        "correct": true
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.4167,
+        "contained": false
+      },
+      "range": [
+        887,
+        905
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 18,
+      "naive_range": [
+        887,
+        911
+      ],
+      "naive_winkler": 24,
+      "naive_covered": true
+    },
+    {
+      "pred_date": "20261119",
+      "target_date": "20261120",
+      "direction": "偏空",
+      "fundamental": null,
+      "layer": "无基本面层",
+      "base_close": 904,
+      "target": {
+        "o": 906,
+        "h": 908,
+        "l": 880,
+        "c": 885
+      },
+      "base_src": "A式:20261119.md",
+      "tgt_src": "A式:20261120.md",
+      "actual_move": "down",
+      "g5": {
+        "counted": true,
+        "correct": true
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.4643,
+        "contained": false
+      },
+      "range": [
+        895,
+        911
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 216,
+      "naive_range": [
+        895,
+        919
+      ],
+      "naive_winkler": 224,
+      "naive_covered": false
+    },
+    {
+      "pred_date": "20261120",
+      "target_date": "20261123",
+      "direction": "偏空",
+      "fundamental": "中性",
+      "layer": "中性差",
+      "base_close": 885,
+      "target": {
+        "o": 884,
+        "h": 892,
+        "l": 866,
+        "c": 867
+      },
+      "base_src": "A式:20261120.md",
+      "tgt_src": "A式:20261123.md",
+      "actual_move": "down",
+      "g5": {
+        "counted": true,
+        "correct": true
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.4615,
+        "contained": false
+      },
+      "range": [
+        880,
+        900
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 280,
+      "naive_range": [
+        880,
+        908
+      ],
+      "naive_winkler": 288,
+      "naive_covered": false
+    },
+    {
+      "pred_date": "20261123",
+      "target_date": "20261124",
+      "direction": "偏空",
+      "fundamental": "偏多",
+      "layer": "反向冲突",
+      "base_close": 867,
+      "target": {
+        "o": 865,
+        "h": 878,
+        "l": 860,
+        "c": 872
+      },
+      "base_src": "A式:20261123.md",
+      "tgt_src": "A式:20261124.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": true,
+        "correct": false
+      },
+      "g6": {
+        "na": false,
+        "coverage": 1,
+        "contained": true
+      },
+      "range": [
+        855,
+        885
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 30,
+      "naive_range": [
+        866,
+        892
+      ],
+      "naive_winkler": 26,
+      "naive_covered": true
+    },
+    {
+      "pred_date": "20261124",
+      "target_date": "20261125",
+      "direction": "偏空",
+      "fundamental": "偏多",
+      "layer": "反向冲突",
+      "base_close": 872,
+      "target": {
+        "o": 872,
+        "h": 884,
+        "l": 868,
+        "c": 877
+      },
+      "base_src": "A式:20261124.md",
+      "tgt_src": "A式:20261125.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": true,
+        "correct": false
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.75,
+        "contained": false
+      },
+      "range": [
+        855,
+        880
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 25,
+      "naive_range": [
+        860,
+        878
+      ],
+      "naive_winkler": 18,
+      "naive_covered": true
+    }
+  ],
+  "summary": {
+    "window": {
+      "first": "20261117",
+      "last": "20261125"
+    },
+    "g5": {
+      "valid_days": 6,
+      "non_neutral": 6,
+      "correct": 3,
+      "accuracy": 0.5,
+      "direction_coverage": 1,
+      "sample_discipline": "诊断级（非中性<20，不作结果性进化宣称）"
+    },
+    "g6": {
+      "valid_samples": 6,
+      "na_count": 0,
+      "mean_coverage": 0.5849,
+      "full_contain_rate": 0.1667,
+      "mean_winkler_1d": 105.7,
+      "naive_mean_winkler": 106,
+      "naive_covered_rate": 0.5,
+      "sample_discipline": "诊断级（有效样本<20）"
+    },
+    "baselines": {
+      "n": 6,
+      "up_days": 4,
+      "down_days": 2,
+      "always_long": 0.6667,
+      "always_short": 0.3333,
+      "persist": 0.6,
+      "note": "基线窗口=本台账样本窗（小样本诊断口径）"
+    },
+    "layers": {
+      "conflict_days": 2,
+      "agree_days": 0,
+      "conflict_g5": 0,
+      "agree_g5": null,
+      "note": "基本面×技术层一致性对方向准确率的影响（诊断）"
+    }
+  }
+}

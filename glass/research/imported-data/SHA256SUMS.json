@@ -1,0 +1,97 @@
+[
+  {
+    "file": "backfill/profit_history_backfill.json",
+    "bytes": 59821,
+    "sha256_16": "62d7895666ce5329"
+  },
+  {
+    "file": "backfill/regime_latest.json",
+    "bytes": 7791,
+    "sha256_16": "e984efcf1758ac54"
+  },
+  {
+    "file": "basis/basis_history_long.json",
+    "bytes": 1620784,
+    "sha256_16": "7529b57aba534257"
+  },
+  {
+    "file": "basis/shahe_basis_series.json",
+    "bytes": 232301,
+    "sha256_16": "134ffb48db21ba72"
+  },
+  {
+    "file": "calendar/trading_calendar.json",
+    "bytes": 263910,
+    "sha256_16": "3cf72f7c1f582389"
+  },
+  {
+    "file": "collector/glass_lines.json",
+    "bytes": 3282,
+    "sha256_16": "8e40a43d81bb1853"
+  },
+  {
+    "file": "collector/indices.json",
+    "bytes": 2497,
+    "sha256_16": "afca610419579e11"
+  },
+  {
+    "file": "collector/inventory_series.json",
+    "bytes": 22814,
+    "sha256_16": "70c1de8007d26cd3"
+  },
+  {
+    "file": "collector/price_series.json",
+    "bytes": 46613,
+    "sha256_16": "8e28c4a41d701b42"
+  },
+  {
+    "file": "collector/profit_history.json",
+    "bytes": 1599,
+    "sha256_16": "579d2d37440ecd4c"
+  },
+  {
+    "file": "collector/profit_latest.json",
+    "bytes": 2468,
+    "sha256_16": "30e37499747823fc"
+  },
+  {
+    "file": "collector/soda_ppi.json",
+    "bytes": 5175,
+    "sha256_16": "885ddc06adfe78bd"
+  },
+  {
+    "file": "collector/supply_demand_series.json",
+    "bytes": 22769,
+    "sha256_16": "fbb75889753d86cf"
+  },
+  {
+    "file": "seats/seat_history_long.json",
+    "bytes": 3198448,
+    "sha256_16": "9b38bf5ee97f1f9f"
+  },
+  {
+    "file": "seats/seat_history_pre2015.json",
+    "bytes": 809579,
+    "sha256_16": "9bccb802cc592036"
+  },
+  {
+    "file": "seats/seat_member_aliases.json",
+    "bytes": 6710,
+    "sha256_16": "d945b1983fd142d6"
+  },
+  {
+    "file": "seats/seat_member_history.json",
+    "bytes": 31844024,
+    "sha256_16": "d417402662b64c97"
+  },
+  {
+    "file": "seats/seat_member_history_pre2015.json",
+    "bytes": 8010731,
+    "sha256_16": "e11a1909c33cc7dd"
+  },
+  {
+    "file": "seats/variety_seat_series.json",
+    "bytes": 17622,
+    "sha256_16": "40974099347ea5e2"
+  }
+]
