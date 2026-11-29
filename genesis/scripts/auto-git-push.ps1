@@ -23,8 +23,15 @@ Write-Output "check3 changes: $n file(s)"
 # --- Commit + push ---
 $date = Get-Date -Format "yyyy-MM-dd"
 $oldHead = git rev-parse --short HEAD 2>&1
-git add -A 2>&1 | Out-Null
-if ($LASTEXITCODE -ne 0) { Write-Output "ABORT: git add failed"; exit 1 }
+# git add retry: pipeline writes the active log file while we add it (transient file lock on Windows)
+$added = $false
+for ($i = 1; $i -le 4; $i++) {
+  git add -A 2>&1 | Out-Null
+  if ($LASTEXITCODE -eq 0) { $added = $true; break }
+  Write-Output "git add attempt $i failed (likely log-file lock); retrying in 3s..."
+  Start-Sleep -Seconds 3
+}
+if (-not $added) { Write-Output "ABORT: git add failed after 4 attempts"; exit 1 }
 $commitOut = git commit -m "auto: daily evolution $date ($n files: settle/evolve/research/push)" 2>&1
 if ($LASTEXITCODE -ne 0) {
   Write-Output "COMMIT_FAILED (old head $oldHead): $commitOut"
