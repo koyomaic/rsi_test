@@ -42,6 +42,9 @@ if (Test-Path -LiteralPath $brief) {
 }
 
 "----- stage 5: auto git archive -----" | Add-Content -Path $log -Encoding UTF8
-powershell -NoProfile -ExecutionPolicy Bypass -File "D:\SFI\genesis\scripts\auto-git-push.ps1" 2>&1 | Add-Content -Path $log -Encoding UTF8
+# Collect output FIRST, append AFTER: streaming pipe (child | Add-Content) holds the log
+# file handle open while auto-git-push runs, so its own `git add` always hits a lock.
+$s5 = powershell -NoProfile -ExecutionPolicy Bypass -File "D:\SFI\genesis\scripts\auto-git-push.ps1" 2>&1
+$s5 | Add-Content -Path $log -Encoding UTF8
 
 "===== $stamp pipeline end =====" | Add-Content -Path $log -Encoding UTF8
