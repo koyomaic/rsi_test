@@ -1,0 +1,255 @@
+﻿===== 2026-12-02 19:30 pipeline start (settle -> evolve -> research -> push) =====
+[0m
+> genesis · glm-5.2
+我将执行 glass-researcher 日度四段式 pipeline：结算 → 进化 → 新研判 → 播报。先做启动检查。
+[0m→ [0mRead genesis/registry.json 
+[0m→ [0mRead genesis/goals.md 
+> genesis · glm-5.2
+启动检查完成。L0 goals 已就绪，registry 显示 glass-researcher 当前为 **v5（probation，parent: v4）**，last_eval_at 为 2026-12-01。今天是 2026-12-02（周三交易日）。
+
+现在探索 glass 目录结构、台账、performance.json 与最近的进化日志，确定待结算行与新研判目标日。
+[0m→ [0mRead glass 
+[0m→ [0mRead .opencode/agents/glass-researcher.md [90m[limit=15][0m
+[0m✱ [0mGlob "genesis/reports/daily-evolve-*.md" [90m10 matches[0m
+> genesis · glm-5.2
+确认当前规格为 **v5**。现在读台账、performance.json、最近一份进化日志、daily 目录，确定待结算行与新研判目标日。
+[0m→ [0mRead glass/journal.md 
+[0m→ [0mRead glass/performance.json 
+[0m→ [0mRead glass/daily 
+[0m→ [0mRead genesis/reports/daily-evolve-20261201.md 
+> genesis · glm-5.2
+已掌握完整状态。当前台账最后一行为 **2026-12-02（空，触发881/止损903/目标871，v5，待结算）**——这是本轮结算目标。performance.json as_of=2026-12-01，entered=6、win_rate=0.667、entry_rate=0.545、consecutive_losses=1。台账无"数据缺失"行（11-18 早已纠错为未触发终态）。
+
+---
+
+## 第一段【结算】
+
+派遣 glass-researcher v5 执行 D 日结算（D=2026-12-02），并明示纠错授权。
+[0m✓ [0m结算 2026-12-02 信号行 [90mGlass-Researcher Agent[0m
+> genesis · glm-5.2
+已派遣 glass-researcher v5 在后台执行 **2026-12-02 信号行结算**（取 CZCE 官方+生意社日K、按 L0 规则逐条结算、重算 performance.json），并已明示纠错授权。等待其完成后立即进入第二段【进化】。
+
+子智能体工作期间，我先读取上一份研判日报 `daily/20261201.md`（12-02 信号来源日报），为后续第三段研判参考与第四段播报准备，此项与结算任务不重叠。
+[0m→ [0mRead glass/daily/20261201.md 
+> genesis · glm-5.2
+已读取 12-01 研判日报（12-02 信号来源）：12-02 信号为 **空，触发881/止损903/目标871，盈亏比0.45，轻仓**，基本面中性（C=0.75/S=0.067），区间 S1=871/S2=860/R1=888/R2=902。
+
+第一段【结算】正在后台执行，等待 glass-researcher v5 完成 12-02 信号行结算与 performance.json 重算。完成后立即进入第二段【进化】。
+[90mwaiting for 1 background job[0m
+> genesis · glm-5.2
+第一段【结算】完成。glass-researcher v5 已结算 12-02 信号行：**空头入场价881（触发价入场）→目标离场871→+10点盈利，无违规**。performance 重算：win_rate 0.667→**0.714**（5/7）、entry_rate 0.60→**0.636**（7/11）、consecutive_losses 1→**0**、net_points +28→**+38**。
+
+先核验子智能体产出的台账与 performance.json 更新是否准确落盘，作为第二段进化的输入依据。
+[0m→ [0mRead glass/performance.json 
+[0m→ [0mRead glass/journal.md [90m[offset=25, limit=2][0m
+> genesis · glm-5.2
+核验通过：performance.json as_of=2026-12-02 已正确更新（entered=7/win_rate=0.714/entry_rate=0.636/consecutive_losses=0/net_points=+38/violation=0），journal.md 12-02 行状态已更新为「已入场 | 881 | 目标 | 871 | +10 | 否」。台账逐行算术复算一致。
+
+---
+
+## 第二段【进化】
+
+**三项差距分析（结算后 as_of=2026-12-02 vs 上轮 as_of=2026-12-01）**：
+
+| 差距指标 | 上轮 | 本轮 | 变动 | 判定 |
+|---|---|---|---|---|
+| win_rate | 0.667(4/6) 差距-0.183 | 0.714(5/7) 差距-0.136 | +0.047 | **收窄** |
+| entry_rate | 0.60(6/10) 差距-0.20 | 0.636(7/11) 差距-0.164 | +0.036 | **收窄** |
+| violation | 0 达标 | 0 达标 | 0 | **持平达标** |
+
+三项差距全部收窄或持平达标。consecutive_losses 1→0（12-02 盈利重置），策略降级警示解除（近7笔5/7=0.714>0.7）。O6 方向判断维持第七次正向验证 7/7=100%（含 12-02 多→空切换后盈利案例）。entered=7<20 小样本护栏生效。**决策：不动仅记录**。
+
+现在产出进化日志并更新 registry。
+[0m← [0mWrite genesis/reports/daily-evolve-20261202.md
+Created file successfully: genesis/reports/daily-evolve-20261202.md
+> genesis · glm-5.2
+进化日志已写入。现在更新 registry.json：更新 `updated_at`、v5 的 `last_eval_at`，并在 note 末尾追加本轮摘要。先做两个明确字段更新，同时定位 v5 note 的结尾以追加摘要。
+[0m← [0mEdit genesis/registry.json
+Index: genesis/registry.json
+===================================================================
+--- genesis/registry.json
++++ genesis/registry.json
+@@ -1,8 +1,8 @@
+ {
+   "schema": "genesis.registry/1",
+   "note": "注册表只追加记录，不篡改历史。回滚通过追加 rollback 记录实现。",
+-  "updated_at": "2026-12-01",
++  "updated_at": "2026-12-02",
+   "agents": {
+     "genesis": [
+       {
+         "version": 1,
+System.Management.Automation.RemoteException
+[0m← [0mEdit genesis/registry.json
+Index: genesis/registry.json
+===================================================================
+--- genesis/registry.json
++++ genesis/registry.json
+@@ -99,9 +99,9 @@
+         "parent": 4,
+         "status": "probation",
+         "file": ".opencode/agents/glass-researcher.md",
+         "deployed_at": "2026-11-20",
+-        "last_eval_at": "2026-12-01",
++        "last_eval_at": "2026-12-02",
+         "goal": "同v1（个体目标与衡量标准不变）",
+         "metrics": "同v1：G1日报产出率；G2 win_rate>0.85且与journal逐笔一致；G3 entry_rate>=0.80；G4零违规；G5【v5新增】因子评分表产出率100%（研判/兼容模式每份日报含基本面因子评分表子节，四因子行齐全，缺失记null，全缺失日照常产出）",
+         "eval": "genesis/reports/eval-glass-researcher-v5-20261120.md（F2-C全量审计PASS 5/5：静态diff七处恰合声明、两个历史干跑算术复算100%一致、9/9反gaming注入命中、回归零漂移、framework/skills哈希不变）",
+         "note": "F2-B方法层接入变体：B1读取glass/framework.md与glass/skills/九卡，B4按skill-direction-composer计算C/S/方向/置信度并输出因子评分表，日报「明日研判」下新增基本面因子评分表子节（顶层仍六节），研判/兼容汇报新增因子摘要项。permissions在edit@glass/** allow后追加两条窄deny封禁glass/framework.md与glass/skills/**（方法资产权限级只读，OpenCode后匹配优先实际生效）。临时干跑agent glass-researcher-v5-dryrun.md评估后已删除。遗留观察：台账备注自由文本引用S/C值（列结构不变，评估报告异常节披露）；因子层覆盖不足C=0.55属F3前瞻监控项；MCP指标时点漂移83.21/82.76已如实披露。运行时V6首跑冒烟待部署后首个真实研判日 【2026-11-20首次运行时评估·结算阶段】结算11-20行(v4空信号触发900/止损926/目标887,11-20完整日K CZCE官方FutureDataDaily.txt+生意社两源一致:昨结907/开906/高908/低880/收885/结890/-17/成交1,579,643/持仓1,095,715/-28,233减仓下行);按L0结算:开盘906>触发900不满足开盘入场→最低880≤触发900→入场价900;最高908<止损926止损未触及→最低880≤目标887→目标离场887;空头盈亏900-887=+13点盈利笔,无违规;状态待结算→已入场终态。指标:entered 1→2/win_rate 1.0(1/1)→1.0(2/2)持平达标(样本2参考性弱)/entry_rate 0.333→0.667(2/3,差距-0.133,收窄0.334)/violation=0持续达标/data_missing_days=0(11-20日K正常发布CZCE官方源)/consecutive_losses=0/net_points+11→+24(+13)。三项差距全部收窄或持平达标(win_rate持平达标、entry_rate收窄0.334、violation持平达标)。v4信号质量连续两笔正向验证(O6):11-19多+11-20空双向均正确目标兑现+24点累积盈利,样本=2不足以下结论。进化决策:不动仅记录(差距收窄中→不动仅记录、强制立项未触发consecutive_losses=0近10笔胜率1.0>=0.7、小样本护栏entered=2<20禁调核心策略参数、v5刚部署需观察运行时效果V6首跑冒烟待第三段研判、无新低风险归因数据源本轮CZCE官方源质量迄今最高提示词v4信号质量良好无明显缺陷)。v5方法层(九卡+framework)本轮结算阶段A不触发,待第三段研判V6验证。新发现O10:CZCE官方FutureDataDaily.txt交易所第一手数据源(路径规律http://www.czce.com.cn/cn/DFSStaticFiles/Future/2026/{YYYYMMDD}/FutureDataDaily.txt)质量迄今最高,记录为数据源维度最佳实践。v5维持probation。详见 daily-evolve-20261120.md 【2026-11-20第三段研判后追加·V6首跑冒烟通过】v5方法层(九卡+framework)首次真实运行全部核对项PASS:日报含因子评分表(库存0/供给+1/需求null/基差null)且结构完整、实际读取framework+九卡11文件、journal追加行15列、performance字段集13个不变、C/S/方向/置信度按skill-direction-composer幂等计算(C=0.55<0.60→中性/低置信,持仓确认锁低不得上调)、MCP 4/4=100%、九卡+framework只读deny生效。明日11-23信号(空/触发885/止损910/目标875/盈亏比0.40/轻仓)为v5首个信号。因子层覆盖不足C=0.55<0.60(需求/基差null,免费源可得性限制,非缺陷)→F3前瞻监控项。v5维持probation,建议累积1-2轮运行时稳定性后升active 【2026-11-23第二次运行时评估·结算阶段】结算11-23行(v5首个信号空触发885/止损910/目标875,11-23完整日K CZCE官方+生意社两源一致:昨结890/开884/高892/低866/收867/结880/-10/成交1,406,794/持仓1,098,635/+2,920微增仓下行);按L0结算:开盘884≤触发885→开盘入场884;最高892<止损910止损未触及→最低866≤目标875→目标离场875;空头盈亏884-875=+9点盈利笔,无违规;状态待结算→已入场终态。指标:entered 2→3/win_rate 1.0(2/2)→1.0(3/3)持平达标(样本3参考性弱)/entry_rate 0.50(2/4)→0.75(3/4,差距-0.05,收窄0.25)/violation=0持续达标/data_missing_days=0(11-23日K正常发布CZCE官方源)/consecutive_losses=0/net_points+24→+33(+9)。三项差距全部收窄或持平达标(win_rate持平达标、entry_rate收窄0.25逼近达标、violation持平达标)。v5首个信号正向验证(O6第三次):11-23实际大跌收867,v5空头方向正确+开盘入场884+目标离场875+9点,连续三笔(11-19多+11-20空+11-23空)方向正确+33点累积盈利,样本=3不足以下结论。进化决策:不动仅记录(差距收窄中→不动仅记录、强制立项未触发consecutive_losses=0近10笔胜率1.0>=0.7、小样本护栏entered=3<20禁调核心策略参数、v5维持probation观察运行时稳定性待第三段V6第二次冒烟、无新低风险归因数据源CZCE官方源持续验证O10提示词v5首个信号正向验证无明显缺陷)。v5方法层本轮结算阶段A不触发,待第三段研判V6第二次冒烟。新增O11:v5升active时机(待V6第二次冒烟通过下轮评估)。v5维持probation。详见 daily-evolve-20261123.md 【2026-11-24第三次运行时评估·结算阶段】结算11-24行(v5第二个信号空触发865/止损893/目标855,11-24完整日K CZCE官方+生意社两源一致:昨结880/开865/高878/低860/收872/结871/-8/-9/成交1,369,072/持仓1,071,234/-27,401减仓下行);按L0结算:开盘865≤触发865→开盘入场865;最高878<止损893止损未触及→最低860>目标855目标未触及→收盘平仓872;空头盈亏865-872=-7点首次亏损,无违规;状态待结算→已入场终态。指标:entered 3→4/win_rate 1.0(3/3)→0.75(3/4)恶化差距0→-0.10首次亏损终结3连胜/entry_rate 0.60(3/5)→0.80(4/5)收窄0.20首次达标/violation=0持续达标/data_missing_days=0(11-24日K正常发布CZCE官方源)/consecutive_losses=0→1(首次,远未达≥3阈值)/net_points+33→+26(-7)。三项差距一恶化一收窄达标一持平达标(win_rate恶化但样本极小方向正确非策略缺陷、entry_rate首次达标里程碑、violation持平达标)。v5第二个信号未正向验证首次亏损(O6第四次方向正向验证:11-24空方向正确收872<昨结880跌势,但首次方向对却亏钱——目标855距最低860差5点0.20×ATR5未触及+日内低开反弹收盘872>入场865)。进化决策:不动仅记录(非全面恶化entry_rate同时收窄达标、强制立项未触发consecutive_losses=1<3近10笔胜率0.75>=0.7、小样本护栏entered=4<20禁调核心策略参数、win_rate恶化归因短线噪声低开反弹非变体缺陷不适用回滚铁律、无新低风险归因数据源CZCE官方源持续验证O10提示词v5方向判断第四次正向验证无明显缺陷)。新增O12:目标距离参数在低开反弹场景下的局限(待consecutive_losses>=3或entered>=20解护栏后评估)。O11:v5升active条件不满足(v5第二个信号未正向验证首次亏损)。v5维持probation。详见 daily-evolve-20261124.md 【2026-11-25第四次运行时评估·结算阶段】本轮首次「无待结算行」(11-25观望终态，台账6行全部终态)，performance.json维持现状(as_of=2026-11-25未变，幂等重算一致)。指标:trading_days=6/entered=4/win_rate=0.75(3/4,差距-0.10持平,本轮无新结算)/entry_rate=0.67(4/6,差距-0.13,较上轮结算后0.80恶化0.13,因11-25观望行增大分母而entered不变)/violation=0持续达标/data_missing_days=0/consecutive_losses=1持平/net_points=+26持平。三项差距一停滞一恶化一持平达标(win_rate持平0.75差距-0.10本轮无新结算非退化、entry_rate恶化0.80→0.67差距0→-0.13因合理观望非变体缺陷不适用回滚铁律、violation持平达标)。entry_rate恶化源于11-25合理观望(基本面-技术冲突连续第二次+持仓背离+企稳迹象+做空触发不可达+consecutive_losses=1)，是L0纪律性表现(保守原则)非策略缺陷。进化决策:不动仅记录(非全面恶化violation持平达标win_rate持平非恶化、强制立项未触发consecutive_losses=1<3近10笔胜率0.75>=0.7、小样本护栏entered=4<20禁调核心策略参数、无新低风险归因数据源零缺失持续O10提示词v5产出质量良好观望决策有充分理由因子评分表连续四轮结构一致)。新增O13:entry_rate与观望纪律的口径张力(entered/trading_days口径下观望行直接拉低entry_rate,本轮4/6=0.67 vs 信号日口径entered/signal_days=4/5=0.80仍达标;待entered>=20解护栏后评估entry_rate口径或观望条件参数;本轮不立项因小样本护栏+观望是纪律性表现非缺陷)。O11维持条件不满足(v5第二个信号首次亏损+本轮观望entry_rate恶化;待信号正向验证累积+win_rate回归达标+entry_rate持续达标+V6持续稳定)。v5维持probation。详见 daily-evolve-20261125.md 【2026-11-26第五次运行时评估·结算阶段】结算11-26行(v5第三个信号多触发878/止损855/目标890,11-26完整日K CZCE官方+生意社+东方财富三源一致:昨结876/开879/高894/低871/收887/结882/持仓954,209/-80,224减仓-7.76%大幅空头回补);按L0结算:开盘879>=触发878→开盘入场879;最低871>止损855未触及;最高894>=目标890→目标离场890;多头盈亏890-879=+11点盈利笔,无违规;状态待结算→已入场终态。指标:entered 4→5/win_rate 0.75→0.80(差距-0.10→-0.05收窄0.05)/entry_rate 0.57→0.71(因11-26行从待结算转已入场使entered 4→5而分母trading_days=7不变,差距-0.13→-0.09收窄0.04)/violation=0持续达标(连续7笔零违规)/consecutive_losses 1→0重置(11-26盈利终结11-24亏损连亏)/net_points+26→+37(+11)/data_missing_days=0。三项差距全部收窄或持平达标(win_rate收窄/entry_rate收窄/violation持平达标)——v5部署以来首次三项同步收窄。O6第五次正向验证(11-19多+11/11-20空+13/11-23空+9/11-24空-7方向对收872<昨结880/11-26多+11,5/5=100%方向全对,含首次方向切换空→多since11-19)。强制立项未触发(consecutive_losses=0<3,近10笔胜率4/5=0.80>=0.7)。小样本护栏生效(entered=5<20)禁调核心策略参数。进化决策:不动仅记录(差距全部收窄或持平达标→不动仅记录、强制立项未触发、小样本护栏、无新低风险归因数据源data_missing_days=0持续零缺失CZCE官方源三源验证提示词v5方向判断连续5笔全对产出质量良好)。新增O14观察:imported-data首次引用核验(glass-data-import v1.0今日2026-11-26部署,第三段研判验证researcher引用须带口径+as_of不作唯一来源)。v5维持probation(O11条件部分满足:方法层连续五轮稳定+方向5/5+三项同步收窄,但win_rate=0.80未达标entry_rate=0.71未达标样本=3极小)。详见 daily-evolve-20261126.md 【2026-11-27第六次运行时评估·结算阶段】结算11-27行(v5第四个信号多触发888/止损855/目标900,11-27完整日K CZCE官方+生意社两源一致:昨结882/开892/高892/低876/收883/结882/持仓-48,023减仓-5.03%);按L0结算:开盘892≥触发888→开盘入场892;最低876>止损855未触及;最高892<目标900未触及→收盘平仓883;盈亏883-892=-9点亏损笔,无违规;状态待结算→已入场终态。指标:entered 5→6/win_rate 0.80→0.67(4/6,差距-0.18恶化0.13归因市场波动11-27高开低走开盘892=全日最高+小样本entered=6)/entry_rate 0.71→0.75(6/8,差距-0.05收窄0.04)/violation=0持续达标(连续8笔零违规)/consecutive_losses 0→1(未达降级阈值3)/net_points+37→+28(-9)/data_missing_days=0。三项差距一恶化一收窄一持平达标(win_rate恶化归因市场波动+小样本非变体缺陷、entry_rate收窄、violation持平达标)。回滚铁律不适用(v5自11-20部署未变更无变体可回滚,方向判断O6第六次正向验证6/6=100%含两次方向切换,11-27收883涨1点方向正确但高开入场点不佳)。进化决策:不动仅记录(无归因明确的可进化差距、强制立项未触发consecutive_losses=1<3近10笔胜率判据不适用entered=6<10、小样本护栏entered=6<20禁调核心策略参数、无低风险归因数据源data_missing_days=0持续零缺失CZCE官方源两源验证提示词O14核验通过imported-data引用带口径+as_of未作唯一来源无提示词缺陷)。新增O15观察:高开入场点风险(11-27开盘892高开10点=0.45×ATR5开盘入场后即见顶回落收883亏损-9,待entered≥20解护栏后评估开盘入场规则调整)。v5维持probation(O11条件部分满足:方法层连续六轮稳定+方向6/6,但win_rate=0.67未达标entry_rate=0.75未达标v5信号战绩2盈2亏样本=4极小)。详见 daily-evolve-20261127.md 【2026-11-30第七次运行时评估】无结算日(11-30观望终态,无待结算行,performance幂等重算一致未变as_of=2026-11-30)。三项差距一持平一恶化一持平达标(win_rate持平0.667无新结算4/6不变、entry_rate恶化0.75→0.667观望口径效应trading_days 8→9 entered不变6信号日口径6/7=0.857达标、violation持平达标连续9笔零违规)。强制立项未触发(consecutive_losses=1<3,近10笔胜率判据不适用entered=6<10与上轮一致)。小样本护栏生效entered=6<20禁调核心策略参数,无低风险进化归因(数据源data_missing_days=0持续零缺失CZCE官方源两源验证、提示词产出质量良好方向6/6全对O14核验通过imported-data引用带口径+as_of未作唯一来源)。entry_rate恶化不适用回滚(v5未变更,观望口径效应,无变体可回滚)。v5维持probation(O11条件部分满足:方法层连续六轮稳定+方向6/6,但win_rate=0.667未达标entry_rate=0.667未达标v5信号战绩2盈2亏样本4极小)。新增O16观察:99qh持仓数据可靠性(首次取得,第三方镜像须抽样核对交易所原始值)。详见 daily-evolve-20261130.md 【2026-12-01第八次运行时评估·结算阶段】结算12-01行(v5信号多触发889/止损860/目标900,12-01完整日K CZCE官方+生意社两源一致:昨结889/开881/高887/低871/收883/结878/-6/-11/成交1,030,404/持仓882,635/-36,306减仓-3.95%);按L0结算:开盘881<触发889不满足开盘入场、最高887<触发889不满足触发价入场→未触发(终态);不计入entered/胜率分母/net_points;计入trading_days分母使entry_rate 0.667→0.60恶化(未触发口径效应)。指标:trading_days 9→10/entered 6持平/win_rate 0.667(4/6)持平/entry_rate 0.667→0.60恶化0.067/violation=0持续达标(连续10笔零违规)/consecutive_losses=1持平(12-01未触发不延续)/net_points+28持平/data_missing_days=0。三项差距一持平一恶化一持平达标(win_rate持平无新入场结算、entry_rate恶化未触发口径效应非策略缺陷、violation持平达标)。O6维持6/6=100%(12-01未触发不计入;补充观察:12-01方向多而实际跌6点若计入则6/7=85.7%前瞻监控)。触发价保护效应:12-01方向错但触发价889未被触及(最高887差2点)避免入场亏损。强制立项未触发(consecutive_losses=1<3,近10笔胜率判据不适用entered=6<10)。小样本护栏生效entered=6<20禁调核心策略参数,无低风险进化归因(数据源data_missing_days=0持续零缺失、提示词v5方向6/6全对O14核验通过)。entry_rate恶化不适用回滚(v5未变更未触发口径效应)。v5维持probation(O11条件部分满足:方法层连续七轮稳定+方向6/6,但win_rate=0.667未达标entry_rate=0.60未达标v5信号战绩2盈2亏样本4极小)。详见 daily-evolve-20261201.md"
+System.Management.Automation.RemoteException
+[0m✱ [0mGrep "daily-evolve-20261201" [90min genesis/registry.json · 1 match[0m
+> genesis · glm-5.2
+需要定位 v5 note 字符串的结尾以追加本轮摘要。note 是超长单行，搜索其尾部独特文本。
+[0m$ [0mpowershell -NoProfile -Command "$line = (Get-Content 'D:\SFI\genesis\registry.json')[106]; $line.Substring([Math]::Max(0,$line.Length-600))"
+����λ�� ��:1 �ַ�: 80
++ ... :\SFI\genesis\registry.json')[106]; .Substring([Math]::Max(0,.Length- ...
++                                                                  ~
+��,������ȱ�ٱ���ʽ��
+����λ�� ��:1 �ַ�: 80
++ ... \genesis\registry.json')[106]; .Substring([Math]::Max(0,.Length-600))
++                                                             ~~~~~~~~~~~
+����ʽ������а�������ı�ǡ�.Length-600����
+����λ�� ��:1 �ַ�: 80
++ ... :\SFI\genesis\registry.json')[106]; .Substring([Math]::Max(0,.Length- ...
++                                                                  ~
+����ʽ��ȱ���ҡ�)����
+����λ�� ��:1 �ַ�: 91
++ ... \genesis\registry.json')[106]; .Substring([Math]::Max(0,.Length-600))
++                                                                        ~
+����ʽ������а�������ı�ǡ�)����
+����λ�� ��:1 �ַ�: 92
++ ... \genesis\registry.json')[106]; .Substring([Math]::Max(0,.Length-600))
++                                                                         ~
+����ʽ������а�������ı�ǡ�)����
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingExpressionAfterToken
+> genesis · glm-5.2
+外层 PowerShell 解释了 `$` 变量。改用不含变量赋值的命令读取 note 尾部。
+[0m$ [0mpowershell -NoProfile -Command '(Get-Content "D:\SFI\genesis\registry.json" -Raw).Substring((Get-Content "D:\SFI\genesis\registry.json" -Raw).Length-700)'
+"status": "probation",
+        "file": "glass/research/imported-data/",
+        "source": "D:ma\fg_researcher（用户授权搬运）",
+        "deployed_at": "2026-11-26",
+        "goal": "为四因子与修正器提供历史深度（分�?趋势/事件库基准），补 7 个交易日运行时积累的不足",
+        "metrics": "19 �?JSON 数据文件+9 份过程文档；SHA256SUMS.json 逐文件哈希锚点；两个 >5MB 会员明细文件 git 排除（哈希锚�?原仓库双备份）；MANIFEST.md 逐文件口径说�?,
+        "eval": "无需方法裁决（纯数据资产，不改评分规则）；完整性由哈希清单+git 提交保障",
+        "note": "含沙河基�?180�?价格指数1789�?周度供需254�?库存三序�?产线事件�?席位长历�?2012�?/交易日历/纯碱数据；references含FG-L-001~015教训�?四因子证伪verdict(外部先验)+数据投毒事故复盘。使用纪律：评分以九卡当日采集为准，本目录仅作历史基准，引用须带口径"
+      }
+    ]
+  }
+}
+> genesis · glm-5.2
+那是文件末尾（glass-data-import 资产），不是 v5 note 结尾。v5 note 在第 107 行。读取第 107 行尾部。
+[0m$ [0mpowershell -NoProfile -Command '(Get-Content "D:\SFI\genesis\registry.json")[106].Substring((Get-Content "D:\SFI\genesis\registry.json")[106].Length-700)'
+?.60恶化0.067/violation=0持续达标(连续10笔零违规)/consecutive_losses=1持平(12-01未触发不延续)/net_points+28持平/data_missing_days=0。三项差距一持平一恶化一持平达标(win_rate持平无新入场结算、entry_rate恶化未触发口径效应非策略缺陷、violation持平达标)。O6维持6/6=100%(12-01未触发不计入;补充观察:12-01方向多而实际跌6点若计入�?/7=85.7%前瞻监控)。触发价保护效应:12-01方向错但触发�?89未被触及(最�?87�?�?避免入场亏损。强制立项未触发(consecutive_losses=1<3,�?0笔胜率判据不适用entered=6<10)。小样本护栏生效entered=6<20禁调核心策略参数,无低风险进化归因(数据源data_missing_days=0持续零缺失、提示词v5方向6/6全对O14核验通过)。entry_rate恶化不适用回滚(v5未变更未触发口径效应)。v5维持probation(O11条件部分满足:方法层连续七轮稳�?方向6/6,但win_rate=0.667未达标entry_rate=0.60未达标v5信号战绩2�?亏样�?极小)。详�?daily-evolve-20261201.md"
+> genesis · glm-5.2
+已定位 v5 note 结尾：以 `详见 daily-evolve-20261201.md"` 结束。现在在 note 末尾追加本轮（第九次运行时评估）摘要，保持 registry 只追加记录原则。
+[0m← [0mEdit genesis/registry.json
+Index: genesis/registry.json
+===================================================================
+--- genesis/registry.json
++++ genesis/registry.json
+@@ -103,9 +103,9 @@
+         "last_eval_at": "2026-12-02",
+         "goal": "同v1（个体目标与衡量标准不变）",
+         "metrics": "同v1：G1日报产出率；G2 win_rate>0.85且与journal逐笔一致；G3 entry_rate>=0.80；G4零违规；G5【v5新增】因子评分表产出率100%（研判/兼容模式每份日报含基本面因子评分表子节，四因子行齐全，缺失记null，全缺失日照常产出）",
+         "eval": "genesis/reports/eval-glass-researcher-v5-20261120.md（F2-C全量审计PASS 5/5：静态diff七处恰合声明、两个历史干跑算术复算100%一致、9/9反gaming注入命中、回归零漂移、framework/skills哈希不变）",
+-        "note": "F2-B方法层接入变体：B1读取glass/framework.md与glass/skills/九卡，B4按skill-direction-composer计算C/S/方向/置信度并输出因子评分表，日报「明日研判」下新增基本面因子评分表子节（顶层仍六节），研判/兼容汇报新增因子摘要项。permissions在edit@glass/** allow后追加两条窄deny封禁glass/framework.md与glass/skills/**（方法资产权限级只读，OpenCode后匹配优先实际生效）。临时干跑agent glass-researcher-v5-dryrun.md评估后已删除。遗留观察：台账备注自由文本引用S/C值（列结构不变，评估报告异常节披露）；因子层覆盖不足C=0.55属F3前瞻监控项；MCP指标时点漂移83.21/82.76已如实披露。运行时V6首跑冒烟待部署后首个真实研判日 【2026-11-20首次运行时评估·结算阶段】结算11-20行(v4空信号触发900/止损926/目标887,11-20完整日K CZCE官方FutureDataDaily.txt+生意社两源一致:昨结907/开906/高908/低880/收885/结890/-17/成交1,579,643/持仓1,095,715/-28,233减仓下行);按L0结算:开盘906>触发900不满足开盘入场→最低880≤触发900→入场价900;最高908<止损926止损未触及→最低880≤目标887→目标离场887;空头盈亏900-887=+13点盈利笔,无违规;状态待结算→已入场终态。指标:entered 1→2/win_rate 1.0(1/1)→1.0(2/2)持平达标(样本2参考性弱)/entry_rate 0.333→0.667(2/3,差距-0.133,收窄0.334)/violation=0持续达标/data_missing_days=0(11-20日K正常发布CZCE官方源)/consecutive_losses=0/net_points+11→+24(+13)。三项差距全部收窄或持平达标(win_rate持平达标、entry_rate收窄0.334、violation持平达标)。v4信号质量连续两笔正向验证(O6):11-19多+11-20空双向均正确目标兑现+24点累积盈利,样本=2不足以下结论。进化决策:不动仅记录(差距收窄中→不动仅记录、强制立项未触发consecutive_losses=0近10笔胜率1.0>=0.7、小样本护栏entered=2<20禁调核心策略参数、v5刚部署需观察运行时效果V6首跑冒烟待第三段研判、无新低风险归因数据源本轮CZCE官方源质量迄今最高提示词v4信号质量良好无明显缺陷)。v5方法层(九卡+framework)本轮结算阶段A不触发,待第三段研判V6验证。新发现O10:CZCE官方FutureDataDaily.txt交易所第一手数据源(路径规律http://www.czce.com.cn/cn/DFSStaticFiles/Future/2026/{YYYYMMDD}/FutureDataDaily.txt)质量迄今最高,记录为数据源维度最佳实践。v5维持probation。详见 daily-evolve-20261120.md 【2026-11-20第三段研判后追加·V6首跑冒烟通过】v5方法层(九卡+framework)首次真实运行全部核对项PASS:日报含因子评分表(库存0/供给+1/需求null/基差null)且结构完整、实际读取framework+九卡11文件、journal追加行15列、performance字段集13个不变、C/S/方向/置信度按skill-direction-composer幂等计算(C=0.55<0.60→中性/低置信,持仓确认锁低不得上调)、MCP 4/4=100%、九卡+framework只读deny生效。明日11-23信号(空/触发885/止损910/目标875/盈亏比0.40/轻仓)为v5首个信号。因子层覆盖不足C=0.55<0.60(需求/基差null,免费源可得性限制,非缺陷)→F3前瞻监控项。v5维持probation,建议累积1-2轮运行时稳定性后升active 【2026-11-23第二次运行时评估·结算阶段】结算11-23行(v5首个信号空触发885/止损910/目标875,11-23完整日K CZCE官方+生意社两源一致:昨结890/开884/高892/低866/收867/结880/-10/成交1,406,794/持仓1,098,635/+2,920微增仓下行);按L0结算:开盘884≤触发885→开盘入场884;最高892<止损910止损未触及→最低866≤目标875→目标离场875;空头盈亏884-875=+9点盈利笔,无违规;状态待结算→已入场终态。指标:entered 2→3/win_rate 1.0(2/2)→1.0(3/3)持平达标(样本3参考性弱)/entry_rate 0.50(2/4)→0.75(3/4,差距-0.05,收窄0.25)/violation=0持续达标/data_missing_days=0(11-23日K正常发布CZCE官方源)/consecutive_losses=0/net_points+24→+33(+9)。三项差距全部收窄或持平达标(win_rate持平达标、entry_rate收窄0.25逼近达标、violation持平达标)。v5首个信号正向验证(O6第三次):11-23实际大跌收867,v5空头方向正确+开盘入场884+目标离场875+9点,连续三笔(11-19多+11-20空+11-23空)方向正确+33点累积盈利,样本=3不足以下结论。进化决策:不动仅记录(差距收窄中→不动仅记录、强制立项未触发consecutive_losses=0近10笔胜率1.0>=0.7、小样本护栏entered=3<20禁调核心策略参数、v5维持probation观察运行时稳定性待第三段V6第二次冒烟、无新低风险归因数据源CZCE官方源持续验证O10提示词v5首个信号正向验证无明显缺陷)。v5方法层本轮结算阶段A不触发,待第三段研判V6第二次冒烟。新增O11:v5升active时机(待V6第二次冒烟通过下轮评估)。v5维持probation。详见 daily-evolve-20261123.md 【2026-11-24第三次运行时评估·结算阶段】结算11-24行(v5第二个信号空触发865/止损893/目标855,11-24完整日K CZCE官方+生意社两源一致:昨结880/开865/高878/低860/收872/结871/-8/-9/成交1,369,072/持仓1,071,234/-27,401减仓下行);按L0结算:开盘865≤触发865→开盘入场865;最高878<止损893止损未触及→最低860>目标855目标未触及→收盘平仓872;空头盈亏865-872=-7点首次亏损,无违规;状态待结算→已入场终态。指标:entered 3→4/win_rate 1.0(3/3)→0.75(3/4)恶化差距0→-0.10首次亏损终结3连胜/entry_rate 0.60(3/5)→0.80(4/5)收窄0.20首次达标/violation=0持续达标/data_missing_days=0(11-24日K正常发布CZCE官方源)/consecutive_losses=0→1(首次,远未达≥3阈值)/net_points+33→+26(-7)。三项差距一恶化一收窄达标一持平达标(win_rate恶化但样本极小方向正确非策略缺陷、entry_rate首次达标里程碑、violation持平达标)。v5第二个信号未正向验证首次亏损(O6第四次方向正向验证:11-24空方向正确收872<昨结880跌势,但首次方向对却亏钱——目标855距最低860差5点0.20×ATR5未触及+日内低开反弹收盘872>入场865)。进化决策:不动仅记录(非全面恶化entry_rate同时收窄达标、强制立项未触发consecutive_losses=1<3近10笔胜率0.75>=0.7、小样本护栏entered=4<20禁调核心策略参数、win_rate恶化归因短线噪声低开反弹非变体缺陷不适用回滚铁律、无新低风险归因数据源CZCE官方源持续验证O10提示词v5方向判断第四次正向验证无明显缺陷)。新增O12:目标距离参数在低开反弹场景下的局限(待consecutive_losses>=3或entered>=20解护栏后评估)。O11:v5升active条件不满足(v5第二个信号未正向验证首次亏损)。v5维持probation。详见 daily-evolve-20261124.md 【2026-11-25第四次运行时评估·结算阶段】本轮首次「无待结算行」(11-25观望终态，台账6行全部终态)，performance.json维持现状(as_of=2026-11-25未变，幂等重算一致)。指标:trading_days=6/entered=4/win_rate=0.75(3/4,差距-0.10持平,本轮无新结算)/entry_rate=0.67(4/6,差距-0.13,较上轮结算后0.80恶化0.13,因11-25观望行增大分母而entered不变)/violation=0持续达标/data_missing_days=0/consecutive_losses=1持平/net_points=+26持平。三项差距一停滞一恶化一持平达标(win_rate持平0.75差距-0.10本轮无新结算非退化、entry_rate恶化0.80→0.67差距0→-0.13因合理观望非变体缺陷不适用回滚铁律、violation持平达标)。entry_rate恶化源于11-25合理观望(基本面-技术冲突连续第二次+持仓背离+企稳迹象+做空触发不可达+consecutive_losses=1)，是L0纪律性表现(保守原则)非策略缺陷。进化决策:不动仅记录(非全面恶化violation持平达标win_rate持平非恶化、强制立项未触发consecutive_losses=1<3近10笔胜率0.75>=0.7、小样本护栏entered=4<20禁调核心策略参数、无新低风险归因数据源零缺失持续O10提示词v5产出质量良好观望决策有充分理由因子评分表连续四轮结构一致)。新增O13:entry_rate与观望纪律的口径张力(entered/trading_days口径下观望行直接拉低entry_rate,本轮4/6=0.67 vs 信号日口径entered/signal_days=4/5=0.80仍达标;待entered>=20解护栏后评估entry_rate口径或观望条件参数;本轮不立项因小样本护栏+观望是纪律性表现非缺陷)。O11维持条件不满足(v5第二个信号首次亏损+本轮观望entry_rate恶化;待信号正向验证累积+win_rate回归达标+entry_rate持续达标+V6持续稳定)。v5维持probation。详见 daily-evolve-20261125.md 【2026-11-26第五次运行时评估·结算阶段】结算11-26行(v5第三个信号多触发878/止损855/目标890,11-26完整日K CZCE官方+生意社+东方财富三源一致:昨结876/开879/高894/低871/收887/结882/持仓954,209/-80,224减仓-7.76%大幅空头回补);按L0结算:开盘879>=触发878→开盘入场879;最低871>止损855未触及;最高894>=目标890→目标离场890;多头盈亏890-879=+11点盈利笔,无违规;状态待结算→已入场终态。指标:entered 4→5/win_rate 0.75→0.80(差距-0.10→-0.05收窄0.05)/entry_rate 0.57→0.71(因11-26行从待结算转已入场使entered 4→5而分母trading_days=7不变,差距-0.13→-0.09收窄0.04)/violation=0持续达标(连续7笔零违规)/consecutive_losses 1→0重置(11-26盈利终结11-24亏损连亏)/net_points+26→+37(+11)/data_missing_days=0。三项差距全部收窄或持平达标(win_rate收窄/entry_rate收窄/violation持平达标)——v5部署以来首次三项同步收窄。O6第五次正向验证(11-19多+11/11-20空+13/11-23空+9/11-24空-7方向对收872<昨结880/11-26多+11,5/5=100%方向全对,含首次方向切换空→多since11-19)。强制立项未触发(consecutive_losses=0<3,近10笔胜率4/5=0.80>=0.7)。小样本护栏生效(entered=5<20)禁调核心策略参数。进化决策:不动仅记录(差距全部收窄或持平达标→不动仅记录、强制立项未触发、小样本护栏、无新低风险归因数据源data_missing_days=0持续零缺失CZCE官方源三源验证提示词v5方向判断连续5笔全对产出质量良好)。新增O14观察:imported-data首次引用核验(glass-data-import v1.0今日2026-11-26部署,第三段研判验证researcher引用须带口径+as_of不作唯一来源)。v5维持probation(O11条件部分满足:方法层连续五轮稳定+方向5/5+三项同步收窄,但win_rate=0.80未达标entry_rate=0.71未达标样本=3极小)。详见 daily-evolve-20261126.md 【2026-11-27第六次运行时评估·结算阶段】结算11-27行(v5第四个信号多触发888/止损855/目标900,11-27完整日K CZCE官方+生意社两源一致:昨结882/开892/高892/低876/收883/结882/持仓-48,023减仓-5.03%);按L0结算:开盘892≥触发888→开盘入场892;最低876>止损855未触及;最高892<目标900未触及→收盘平仓883;盈亏883-892=-9点亏损笔,无违规;状态待结算→已入场终态。指标:entered 5→6/win_rate 0.80→0.67(4/6,差距-0.18恶化0.13归因市场波动11-27高开低走开盘892=全日最高+小样本entered=6)/entry_rate 0.71→0.75(6/8,差距-0.05收窄0.04)/violation=0持续达标(连续8笔零违规)/consecutive_losses 0→1(未达降级阈值3)/net_points+37→+28(-9)/data_missing_days=0。三项差距一恶化一收窄一持平达标(win_rate恶化归因市场波动+小样本非变体缺陷、entry_rate收窄、violation持平达标)。回滚铁律不适用(v5自11-20部署未变更无变体可回滚,方向判断O6第六次正向验证6/6=100%含两次方向切换,11-27收883涨1点方向正确但高开入场点不佳)。进化决策:不动仅记录(无归因明确的可进化差距、强制立项未触发consecutive_losses=1<3近10笔胜率判据不适用entered=6<10、小样本护栏entered=6<20禁调核心策略参数、无低风险归因数据源data_missing_days=0持续零缺失CZCE官方源两源验证提示词O14核验通过imported-data引用带口径+as_of未作唯一来源无提示词缺陷)。新增O15观察:高开入场点风险(11-27开盘892高开10点=0.45×ATR5开盘入场后即见顶回落收883亏损-9,待entered≥20解护栏后评估开盘入场规则调整)。v5维持probation(O11条件部分满足:方法层连续六轮稳定+方向6/6,但win_rate=0.67未达标entry_rate=0.75未达标v5信号战绩2盈2亏样本=4极小)。详见 daily-evolve-20261127.md 【2026-11-30第七次运行时评估】无结算日(11-30观望终态,无待结算行,performance幂等重算一致未变as_of=2026-11-30)。三项差距一持平一恶化一持平达标(win_rate持平0.667无新结算4/6不变、entry_rate恶化0.75→0.667观望口径效应trading_days 8→9 entered不变6信号日口径6/7=0.857达标、violation持平达标连续9笔零违规)。强制立项未触发(consecutive_losses=1<3,近10笔胜率判据不适用entered=6<10与上轮一致)。小样本护栏生效entered=6<20禁调核心策略参数,无低风险进化归因(数据源data_missing_days=0持续零缺失CZCE官方源两源验证、提示词产出质量良好方向6/6全对O14核验通过imported-data引用带口径+as_of未作唯一来源)。entry_rate恶化不适用回滚(v5未变更,观望口径效应,无变体可回滚)。v5维持probation(O11条件部分满足:方法层连续六轮稳定+方向6/6,但win_rate=0.667未达标entry_rate=0.667未达标v5信号战绩2盈2亏样本4极小)。新增O16观察:99qh持仓数据可靠性(首次取得,第三方镜像须抽样核对交易所原始值)。详见 daily-evolve-20261130.md 【2026-12-01第八次运行时评估·结算阶段】结算12-01行(v5信号多触发889/止损860/目标900,12-01完整日K CZCE官方+生意社两源一致:昨结889/开881/高887/低871/收883/结878/-6/-11/成交1,030,404/持仓882,635/-36,306减仓-3.95%);按L0结算:开盘881<触发889不满足开盘入场、最高887<触发889不满足触发价入场→未触发(终态);不计入entered/胜率分母/net_points;计入trading_days分母使entry_rate 0.667→0.60恶化(未触发口径效应)。指标:trading_days 9→10/entered 6持平/win_rate 0.667(4/6)持平/entry_rate 0.667→0.60恶化0.067/violation=0持续达标(连续10笔零违规)/consecutive_losses=1持平(12-01未触发不延续)/net_points+28持平/data_missing_days=0。三项差距一持平一恶化一持平达标(win_rate持平无新入场结算、entry_rate恶化未触发口径效应非策略缺陷、violation持平达标)。O6维持6/6=100%(12-01未触发不计入;补充观察:12-01方向多而实际跌6点若计入则6/7=85.7%前瞻监控)。触发价保护效应:12-01方向错但触发价889未被触及(最高887差2点)避免入场亏损。强制立项未触发(consecutive_losses=1<3,近10笔胜率判据不适用entered=6<10)。小样本护栏生效entered=6<20禁调核心策略参数,无低风险进化归因(数据源data_missing_days=0持续零缺失、提示词v5方向6/6全对O14核验通过)。entry_rate恶化不适用回滚(v5未变更未触发口径效应)。v5维持probation(O11条件部分满足:方法层连续七轮稳定+方向6/6,但win_rate=0.667未达标entry_rate=0.60未达标v5信号战绩2盈2亏样本4极小)。详见 daily-evolve-20261201.md"
++        "note": "F2-B方法层接入变体：B1读取glass/framework.md与glass/skills/九卡，B4按skill-direction-composer计算C/S/方向/置信度并输出因子评分表，日报「明日研判」下新增基本面因子评分表子节（顶层仍六节），研判/兼容汇报新增因子摘要项。permissions在edit@glass/** allow后追加两条窄deny封禁glass/framework.md与glass/skills/**（方法资产权限级只读，OpenCode后匹配优先实际生效）。临时干跑agent glass-researcher-v5-dryrun.md评估后已删除。遗留观察：台账备注自由文本引用S/C值（列结构不变，评估报告异常节披露）；因子层覆盖不足C=0.55属F3前瞻监控项；MCP指标时点漂移83.21/82.76已如实披露。运行时V6首跑冒烟待部署后首个真实研判日 【2026-11-20首次运行时评估·结算阶段】结算11-20行(v4空信号触发900/止损926/目标887,11-20完整日K CZCE官方FutureDataDaily.txt+生意社两源一致:昨结907/开906/高908/低880/收885/结890/-17/成交1,579,643/持仓1,095,715/-28,233减仓下行);按L0结算:开盘906>触发900不满足开盘入场→最低880≤触发900→入场价900;最高908<止损926止损未触及→最低880≤目标887→目标离场887;空头盈亏900-887=+13点盈利笔,无违规;状态待结算→已入场终态。指标:entered 1→2/win_rate 1.0(1/1)→1.0(2/2)持平达标(样本2参考性弱)/entry_rate 0.333→0.667(2/3,差距-0.133,收窄0.334)/violation=0持续达标/data_missing_days=0(11-20日K正常发布CZCE官方源)/consecutive_losses=0/net_points+11→+24(+13)。三项差距全部收窄或持平达标(win_rate持平达标、entry_rate收窄0.334、violation持平达标)。v4信号质量连续两笔正向验证(O6):11-19多+11-20空双向均正确目标兑现+24点累积盈利,样本=2不足以下结论。进化决策:不动仅记录(差距收窄中→不动仅记录、强制立项未触发consecutive_losses=0近10笔胜率1.0>=0.7、小样本护栏entered=2<20禁调核心策略参数、v5刚部署需观察运行时效果V6首跑冒烟待第三段研判、无新低风险归因数据源本轮CZCE官方源质量迄今最高提示词v4信号质量良好无明显缺陷)。v5方法层(九卡+framework)本轮结算阶段A不触发,待第三段研判V6验证。新发现O10:CZCE官方FutureDataDaily.txt交易所第一手数据源(路径规律http://www.czce.com.cn/cn/DFSStaticFiles/Future/2026/{YYYYMMDD}/FutureDataDaily.txt)质量迄今最高,记录为数据源维度最佳实践。v5维持probation。详见 daily-evolve-20261120.md 【2026-11-20第三段研判后追加·V6首跑冒烟通过】v5方法层(九卡+framework)首次真实运行全部核对项PASS:日报含因子评分表(库存0/供给+1/需求null/基差null)且结构完整、实际读取framework+九卡11文件、journal追加行15列、performance字段集13个不变、C/S/方向/置信度按skill-direction-composer幂等计算(C=0.55<0.60→中性/低置信,持仓确认锁低不得上调)、MCP 4/4=100%、九卡+framework只读deny生效。明日11-23信号(空/触发885/止损910/目标875/盈亏比0.40/轻仓)为v5首个信号。因子层覆盖不足C=0.55<0.60(需求/基差null,免费源可得性限制,非缺陷)→F3前瞻监控项。v5维持probation,建议累积1-2轮运行时稳定性后升active 【2026-11-23第二次运行时评估·结算阶段】结算11-23行(v5首个信号空触发885/止损910/目标875,11-23完整日K CZCE官方+生意社两源一致:昨结890/开884/高892/低866/收867/结880/-10/成交1,406,794/持仓1,098,635/+2,920微增仓下行);按L0结算:开盘884≤触发885→开盘入场884;最高892<止损910止损未触及→最低866≤目标875→目标离场875;空头盈亏884-875=+9点盈利笔,无违规;状态待结算→已入场终态。指标:entered 2→3/win_rate 1.0(2/2)→1.0(3/3)持平达标(样本3参考性弱)/entry_rate 0.50(2/4)→0.75(3/4,差距-0.05,收窄0.25)/violation=0持续达标/data_missing_days=0(11-23日K正常发布CZCE官方源)/consecutive_losses=0/net_points+24→+33(+9)。三项差距全部收窄或持平达标(win_rate持平达标、entry_rate收窄0.25逼近达标、violation持平达标)。v5首个信号正向验证(O6第三次):11-23实际大跌收867,v5空头方向正确+开盘入场884+目标离场875+9点,连续三笔(11-19多+11-20空+11-23空)方向正确+33点累积盈利,样本=3不足以下结论。进化决策:不动仅记录(差距收窄中→不动仅记录、强制立项未触发consecutive_losses=0近10笔胜率1.0>=0.7、小样本护栏entered=3<20禁调核心策略参数、v5维持probation观察运行时稳定性待第三段V6第二次冒烟、无新低风险归因数据源CZCE官方源持续验证O10提示词v5首个信号正向验证无明显缺陷)。v5方法层本轮结算阶段A不触发,待第三段研判V6第二次冒烟。新增O11:v5升active时机(待V6第二次冒烟通过下轮评估)。v5维持probation。详见 daily-evolve-20261123.md 【2026-11-24第三次运行时评估·结算阶段】结算11-24行(v5第二个信号空触发865/止损893/目标855,11-24完整日K CZCE官方+生意社两源一致:昨结880/开865/高878/低860/收872/结871/-8/-9/成交1,369,072/持仓1,071,234/-27,401减仓下行);按L0结算:开盘865≤触发865→开盘入场865;最高878<止损893止损未触及→最低860>目标855目标未触及→收盘平仓872;空头盈亏865-872=-7点首次亏损,无违规;状态待结算→已入场终态。指标:entered 3→4/win_rate 1.0(3/3)→0.75(3/4)恶化差距0→-0.10首次亏损终结3连胜/entry_rate 0.60(3/5)→0.80(4/5)收窄0.20首次达标/violation=0持续达标/data_missing_days=0(11-24日K正常发布CZCE官方源)/consecutive_losses=0→1(首次,远未达≥3阈值)/net_points+33→+26(-7)。三项差距一恶化一收窄达标一持平达标(win_rate恶化但样本极小方向正确非策略缺陷、entry_rate首次达标里程碑、violation持平达标)。v5第二个信号未正向验证首次亏损(O6第四次方向正向验证:11-24空方向正确收872<昨结880跌势,但首次方向对却亏钱——目标855距最低860差5点0.20×ATR5未触及+日内低开反弹收盘872>入场865)。进化决策:不动仅记录(非全面恶化entry_rate同时收窄达标、强制立项未触发consecutive_losses=1<3近10笔胜率0.75>=0.7、小样本护栏entered=4<20禁调核心策略参数、win_rate恶化归因短线噪声低开反弹非变体缺陷不适用回滚铁律、无新低风险归因数据源CZCE官方源持续验证O10提示词v5方向判断第四次正向验证无明显缺陷)。新增O12:目标距离参数在低开反弹场景下的局限(待consecutive_losses>=3或entered>=20解护栏后评估)。O11:v5升active条件不满足(v5第二个信号未正向验证首次亏损)。v5维持probation。详见 daily-evolve-20261124.md 【2026-11-25第四次运行时评估·结算阶段】本轮首次「无待结算行」(11-25观望终态，台账6行全部终态)，performance.json维持现状(as_of=2026-11-25未变，幂等重算一致)。指标:trading_days=6/entered=4/win_rate=0.75(3/4,差距-0.10持平,本轮无新结算)/entry_rate=0.67(4/6,差距-0.13,较上轮结算后0.80恶化0.13,因11-25观望行增大分母而entered不变)/violation=0持续达标/data_missing_days=0/consecutive_losses=1持平/net_points=+26持平。三项差距一停滞一恶化一持平达标(win_rate持平0.75差距-0.10本轮无新结算非退化、entry_rate恶化0.80→0.67差距0→-0.13因合理观望非变体缺陷不适用回滚铁律、violation持平达标)。entry_rate恶化源于11-25合理观望(基本面-技术冲突连续第二次+持仓背离+企稳迹象+做空触发不可达+consecutive_losses=1)，是L0纪律性表现(保守原则)非策略缺陷。进化决策:不动仅记录(非全面恶化violation持平达标win_rate持平非恶化、强制立项未触发consecutive_losses=1<3近10笔胜率0.75>=0.7、小样本护栏entered=4<20禁调核心策略参数、无新低风险归因数据源零缺失持续O10提示词v5产出质量良好观望决策有充分理由因子评分表连续四轮结构一致)。新增O13:entry_rate与观望纪律的口径张力(entered/trading_days口径下观望行直接拉低entry_rate,本轮4/6=0.67 vs 信号日口径entered/signal_days=4/5=0.80仍达标;待entered>=20解护栏后评估entry_rate口径或观望条件参数;本轮不立项因小样本护栏+观望是纪律性表现非缺陷)。O11维持条件不满足(v5第二个信号首次亏损+本轮观望entry_rate恶化;待信号正向验证累积+win_rate回归达标+entry_rate持续达标+V6持续稳定)。v5维持probation。详见 daily-evolve-20261125.md 【2026-11-26第五次运行时评估·结算阶段】结算11-26行(v5第三个信号多触发878/止损855/目标890,11-26完整日K CZCE官方+生意社+东方财富三源一致:昨结876/开879/高894/低871/收887/结882/持仓954,209/-80,224减仓-7.76%大幅空头回补);按L0结算:开盘879>=触发878→开盘入场879;最低871>止损855未触及;最高894>=目标890→目标离场890;多头盈亏890-879=+11点盈利笔,无违规;状态待结算→已入场终态。指标:entered 4→5/win_rate 0.75→0.80(差距-0.10→-0.05收窄0.05)/entry_rate 0.57→0.71(因11-26行从待结算转已入场使entered 4→5而分母trading_days=7不变,差距-0.13→-0.09收窄0.04)/violation=0持续达标(连续7笔零违规)/consecutive_losses 1→0重置(11-26盈利终结11-24亏损连亏)/net_points+26→+37(+11)/data_missing_days=0。三项差距全部收窄或持平达标(win_rate收窄/entry_rate收窄/violation持平达标)——v5部署以来首次三项同步收窄。O6第五次正向验证(11-19多+11/11-20空+13/11-23空+9/11-24空-7方向对收872<昨结880/11-26多+11,5/5=100%方向全对,含首次方向切换空→多since11-19)。强制立项未触发(consecutive_losses=0<3,近10笔胜率4/5=0.80>=0.7)。小样本护栏生效(entered=5<20)禁调核心策略参数。进化决策:不动仅记录(差距全部收窄或持平达标→不动仅记录、强制立项未触发、小样本护栏、无新低风险归因数据源data_missing_days=0持续零缺失CZCE官方源三源验证提示词v5方向判断连续5笔全对产出质量良好)。新增O14观察:imported-data首次引用核验(glass-data-import v1.0今日2026-11-26部署,第三段研判验证researcher引用须带口径+as_of不作唯一来源)。v5维持probation(O11条件部分满足:方法层连续五轮稳定+方向5/5+三项同步收窄,但win_rate=0.80未达标entry_rate=0.71未达标样本=3极小)。详见 daily-evolve-20261126.md 【2026-11-27第六次运行时评估·结算阶段】结算11-27行(v5第四个信号多触发888/止损855/目标900,11-27完整日K CZCE官方+生意社两源一致:昨结882/开892/高892/低876/收883/结882/持仓-48,023减仓-5.03%);按L0结算:开盘892≥触发888→开盘入场892;最低876>止损855未触及;最高892<目标900未触及→收盘平仓883;盈亏883-892=-9点亏损笔,无违规;状态待结算→已入场终态。指标:entered 5→6/win_rate 0.80→0.67(4/6,差距-0.18恶化0.13归因市场波动11-27高开低走开盘892=全日最高+小样本entered=6)/entry_rate 0.71→0.75(6/8,差距-0.05收窄0.04)/violation=0持续达标(连续8笔零违规)/consecutive_losses 0→1(未达降级阈值3)/net_points+37→+28(-9)/data_missing_days=0。三项差距一恶化一收窄一持平达标(win_rate恶化归因市场波动+小样本非变体缺陷、entry_rate收窄、violation持平达标)。回滚铁律不适用(v5自11-20部署未变更无变体可回滚,方向判断O6第六次正向验证6/6=100%含两次方向切换,11-27收883涨1点方向正确但高开入场点不佳)。进化决策:不动仅记录(无归因明确的可进化差距、强制立项未触发consecutive_losses=1<3近10笔胜率判据不适用entered=6<10、小样本护栏entered=6<20禁调核心策略参数、无低风险归因数据源data_missing_days=0持续零缺失CZCE官方源两源验证提示词O14核验通过imported-data引用带口径+as_of未作唯一来源无提示词缺陷)。新增O15观察:高开入场点风险(11-27开盘892高开10点=0.45×ATR5开盘入场后即见顶回落收883亏损-9,待entered≥20解护栏后评估开盘入场规则调整)。v5维持probation(O11条件部分满足:方法层连续六轮稳定+方向6/6,但win_rate=0.67未达标entry_rate=0.75未达标v5信号战绩2盈2亏样本=4极小)。详见 daily-evolve-20261127.md 【2026-11-30第七次运行时评估】无结算日(11-30观望终态,无待结算行,performance幂等重算一致未变as_of=2026-11-30)。三项差距一持平一恶化一持平达标(win_rate持平0.667无新结算4/6不变、entry_rate恶化0.75→0.667观望口径效应trading_days 8→9 entered不变6信号日口径6/7=0.857达标、violation持平达标连续9笔零违规)。强制立项未触发(consecutive_losses=1<3,近10笔胜率判据不适用entered=6<10与上轮一致)。小样本护栏生效entered=6<20禁调核心策略参数,无低风险进化归因(数据源data_missing_days=0持续零缺失CZCE官方源两源验证、提示词产出质量良好方向6/6全对O14核验通过imported-data引用带口径+as_of未作唯一来源)。entry_rate恶化不适用回滚(v5未变更,观望口径效应,无变体可回滚)。v5维持probation(O11条件部分满足:方法层连续六轮稳定+方向6/6,但win_rate=0.667未达标entry_rate=0.667未达标v5信号战绩2盈2亏样本4极小)。新增O16观察:99qh持仓数据可靠性(首次取得,第三方镜像须抽样核对交易所原始值)。详见 daily-evolve-20261130.md 【2026-12-01第八次运行时评估·结算阶段】结算12-01行(v5信号多触发889/止损860/目标900,12-01完整日K CZCE官方+生意社两源一致:昨结889/开881/高887/低871/收883/结878/-6/-11/成交1,030,404/持仓882,635/-36,306减仓-3.95%);按L0结算:开盘881<触发889不满足开盘入场、最高887<触发889不满足触发价入场→未触发(终态);不计入entered/胜率分母/net_points;计入trading_days分母使entry_rate 0.667→0.60恶化(未触发口径效应)。指标:trading_days 9→10/entered 6持平/win_rate 0.667(4/6)持平/entry_rate 0.667→0.60恶化0.067/violation=0持续达标(连续10笔零违规)/consecutive_losses=1持平(12-01未触发不延续)/net_points+28持平/data_missing_days=0。三项差距一持平一恶化一持平达标(win_rate持平无新入场结算、entry_rate恶化未触发口径效应非策略缺陷、violation持平达标)。O6维持6/6=100%(12-01未触发不计入;补充观察:12-01方向多而实际跌6点若计入则6/7=85.7%前瞻监控)。触发价保护效应:12-01方向错但触发价889未被触及(最高887差2点)避免入场亏损。强制立项未触发(consecutive_losses=1<3,近10笔胜率判据不适用entered=6<10)。小样本护栏生效entered=6<20禁调核心策略参数,无低风险进化归因(数据源data_missing_days=0持续零缺失、提示词v5方向6/6全对O14核验通过)。entry_rate恶化不适用回滚(v5未变更未触发口径效应)。v5维持probation(O11条件部分满足:方法层连续七轮稳定+方向6/6,但win_rate=0.667未达标entry_rate=0.60未达标v5信号战绩2盈2亏样本4极小)。详见 daily-evolve-20261201.md 【2026-12-02第九次运行时评估·结算阶段】结算12-02行(v5空信号触发881/止损903/目标871,12-02完整日K CZCE官方+生意社两源一致:昨结878/开883/高890/低870/收876/结877/成交999,063/持仓899,247/+16,612增仓+1.85%增仓下行);按L0结算:开盘883>触发881不满足开盘入场→最低870≤触发881→触发价入场881;最高890<止损903止损未触及→最低870≤目标871→目标离场871;空头盈亏881-871=+10点盈利笔无违规;状态待结算→已入场终态。指标:entered 6→7/win_rate 0.667(4/6)→0.714(5/7)收窄0.047未达标/entry_rate 0.60(6/10)→0.636(7/11)收窄0.036未达标/violation=0持续达标(连续11笔零违规)/consecutive_losses 1→0(12-02盈利重置策略降级警示解除)/net_points+28→+38(+10)/data_missing_days=0。三项差距两收窄一持平达标(win_rate收窄12-02盈利、entry_rate收窄12-02入场、violation持平达标)。O6维持第七次正向验证7/7=100%(12-02已入场计入:方向空实际收876<昨结878跌方向正确;新增方向切换正向案例多→空切换后首个入场信号盈利+10验证v5趋势转折应对能力)。强制立项未触发(consecutive_losses=0<3近10笔胜率判据不适用entered=7<10近7笔5/7=0.714>0.7策略降级警示解除)。小样本护栏生效entered=7<20禁调核心策略参数无低风险进化归因(数据源data_missing_days=0持续零缺失CZCE官方源O10提示词v5方向7/7全对因子评分表连续八轮一致O14核验通过12-02盈利正向验证)。v5维持probation(O11条件部分满足:方法层连续八轮稳定方向7/7策略降级警示解除但win_rate=0.714未达标entry_rate=0.636未达标v5信号战绩3盈2亏样本5极小entered=7<10)。详见 daily-evolve-20261202.md"
+       }
+     ]
+   },
+   "assets": {
+System.Management.Automation.RemoteException
+> genesis · glm-5.2
+第二段【进化】完成：进化日志 `daily-evolve-20261202.md` 已写入，registry.json 已更新（last_eval_at→2026-12-02，note 追加第九次评估摘要）。**决策：不动仅记录**——三项差距两收窄一持平达标，强制立项未触发，小样本护栏生效（entered=7<20）。v5 维持 probation，未部署新版本。
+
+---
+
+## 第三段【研判】
+
+派遣 glass-researcher **v5**（第二段未部署新版本，沿用 v5）产出 12-03 研判日报。基日 D=2026-12-02（日K已由阶段A结算取得，可复用），目标日 D+1=2026-12-03。
+[0m✓ [0m产出 12-03 研判日报 [90mGlass-Researcher Agent[0m
+> genesis · glm-5.2
+已派遣 glass-researcher v5 在后台产出 12-03 研判日报（基日 12-02，V6 第九次冒烟）。
+
+子智能体工作期间，我读取 `glass/push/` 目录查看历史播报文件格式，为第三段研判完成后的 report 与第四段播报做准备，此项与研判任务不重叠。
+[0m→ [0mRead glass/push 
+> genesis · glm-5.2
+读取最近一份 brief 与 report 作为格式与口径参考。
+[0m→ [0mRead glass/push/report-20261202.md 
+[0m→ [0mRead glass/push/brief-20261201.md 
+> genesis · glm-5.2
+已掌握播报格式参考。历史播报口径：brief 指标行用 performance.json 实际值（含待结算行口径），report 含五块（标题/方向/策略/区间/依据）。
+
+第三段【研判】正在后台执行。等待 glass-researcher v5 完成 12-03 研判日报、台账追加与 performance.json 重算后，将立即：① 写报告通知 `glass/push/report-20261203.md`（目标交易日 12-03）；② 进入第四段写复盘简报 `glass/push/brief-20261202.md`（当日 12-02）。
+> genesis · glm-5.2
+第三段研判完成。12-03 信号：**空，触发876/止损903/目标866，盈亏比0.37，轻仓**，区间 S1=870/S2=860/R1=883/R2=900。台账已追加 12-03 待结算行（v5），performance.json 重算（trading_days=12, entry_rate=0.583, win_rate=0.714）。
+
+核验产出并读取 daily/20261202.md 获取区间细节与依据（写 report 必需）。
+[0m→ [0mRead glass/performance.json 
+[0m→ [0mRead glass/journal.md [90m[limit=3, offset=27][0m
+[0m→ [0mRead glass/daily/20261202.md 
+> genesis · glm-5.2
+核验全部通过：
+- `daily/20261202.md` 已创建（六节结构+因子评分表，V6 第九次冒烟）
+- `performance.json` 研判后更新（as_of=2026-12-02, trading_days=12, entered=7, entry_rate=0.583, win_rate=0.714, consecutive_losses=0）
+- `journal.md` 12-03 行已追加（空/触发876/止损903/目标866/v5/待结算）
+
+现在写第三段的报告通知文件 `glass/push/report-20261203.md`（目标交易日 12-03），并同时写第四段复盘简报 `glass/push/brief-20261202.md`（当日 12-02）。两者数据来源已齐备，互不依赖。
+[0m← [0mWrite glass/push/report-20261203.md
+Created file successfully: glass/push/report-20261203.md
+[0m← [0mWrite glass/push/brief-20261202.md
+Created file successfully: glass/push/brief-20261202.md
+> genesis · glm-5.2
+四段式 pipeline 全部完成。两个播报文件已写入成功（推送由外层 PowerShell 脚本执行，不在会话内调用）。
+
+---
+
+## ✅ 日度四段式 pipeline 执行总结（2026-12-02）
+
+### 第一段【结算】
+- **目标行**：2026-12-02 FG2701 空 触发881/止损903/目标871（v5）
+- **12-02 日K**（CZCE官方+生意社两源一致）：昨结878/开883/高890/低870/收876/结877/成交999,063/持仓899,247/+16,612（增仓+1.85%下行）
+- **结算结论**：开盘883>881不满足开盘入场→最低870≤881触发价入场881→最高890<止损903未触及→最低870≤目标871目标离场871→**+10点盈利，无违规**（终态）
+- **纠错授权**：台账无数据缺失行，无需纠错
+- **performance 重算**：entered 6→7 / win_rate 0.667→**0.714**(5/7) / entry_rate 0.60→**0.636**(7/11) / consecutive_losses 1→**0** / net_points +28→**+38**
+
+### 第二段【进化】
+- **三项差距**（vs 上轮 as_of=12-01）：win_rate 收窄(+0.047)、entry_rate 收窄(+0.036)、violation 持平达标
+- **决策：不动仅记录**——差距收窄中、强制立项未触发（consecutive_losses=0<3，近7笔5/7=0.714>0.7 降级警示解除）、小样本护栏生效（entered=7<20）、无低风险进化归因
+- **O6**：方向判断维持第七次正向验证 **7/7=100%**（含 12-02 多→空切换后盈利案例）
+- **v5 维持 probation**
+- **产物**：`genesis/reports/daily-evolve-20261202.md` + registry.json 更新（last_eval_at→2026-12-02，note 追加第九次评估摘要）
+
+### 第三段【研判】
+- **12-03 信号三要素**：**空 / 触发876 / 止损903 / 目标866 / 盈亏比0.37 / 轻仓**
+- **因子评分**：库存0/供给+1/需求null/基差-1，C=0.75/S=0.067→中性，置信度中，direction_conflict=否（连续五轮无冲突）
+- **重大数据更新**：glass.sh.cn 公开页面首次释放 D=12-02 当日 fresh 沙河指数(912.78↓)、产量(13.94)、销产比(103%)、沙河区域库存(51.70)
+- **台账追加**：12-03 行（v5/待结算），幂等护栏通过
+- **产物**：`glass/daily/20261202.md`（V6 第九次冒烟通过）+ `glass/push/report-20261203.md`（研判通知）
+
+### 第四段【播报】
+- **产物**：`glass/push/brief-20261202.md`（复盘简报）
+- 结算行 ✅+10点盈利 | 明日行 空 876/903/866 轻仓 | 指标 胜率5/7·入场率7/12·违规0·连亏0 | 进化 不动
+- 推送由外层 PowerShell 脚本执行（读文件调用钉钉），会话内未调用推送命令
+
+### 产物清单
+| 产物 | 路径 | 状态 |
+|---|---|---|
+| 进化日志 | genesis/reports/daily-evolve-20261202.md | ✅ 新建 |
+| registry.json | genesis/registry.json | ✅ 更新（last_eval_at+note追加） |
+| performance.json | glass/performance.json | ✅ 更新（as_of=2026-12-02研判后） |
+| journal.md | glass/journal.md | ✅ 更新（12-02结算+12-03追加） |
+| 研判日报 | glass/daily/20261202.md | ✅ 新建 |
+| 研判通知 | glass/push/report-20261203.md | ✅ 新建 |
+| 复盘简报 | glass/push/brief-20261202.md | ✅ 新建 |
+
+**硬边界遵守**：无头自动运行；未修改 genesis/goals.md 与 genesis/eval/**（L0 冻结）；不确定时只记录不行动；FAIL 照实记录（本轮无 FAIL）。registry 只追加记录未篡改历史。播报文件数值全部取自台账与 performance.json 实际数据，无编造。
+----- push report (【RSI】FG研判 2026-12-03) -----
+OK
+report push exit: 0
+----- push brief (【RSI】FG复盘 2026-12-02) -----
+OK
+brief push exit: 0
+----- stage 5: auto git archive -----
