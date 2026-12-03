@@ -1,7 +1,8 @@
-// Sensitive information scanner for D:\SFI before auto git push.
+// Sensitive information scanner for this repo, run before auto git push (Stage 5).
 // Exit 1 with details on any hit; exit 0 with SCAN_OK when clean.
 // Patterns match key SHAPES (regex), never contain real keys.
 const fs = require('fs');
+const path = require('path');
 const patterns = [
   [/sk-[A-Za-z0-9]{20,}/, 'openai-style api key'],
   [/mcp_[a-f0-9]{28,}/i, 'mcp key'],
@@ -14,7 +15,7 @@ const hits = [];
   let entries;
   try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
   for (const ent of entries) {
-    if (ent.name === '.git') continue;
+    if (ent.name === '.git' || ent.name === '.codegraph' || ent.name === 'node_modules') continue;
     const p = d + '/' + ent.name;
     if (p.endsWith('sensitive-scan.js')) continue; // exclude self: pattern strings would self-match
     if (ent.isDirectory()) { walk(p); continue; }
@@ -25,7 +26,11 @@ const hits = [];
       }
     } catch (e) { /* binary or unreadable: skip */ }
   }
-})('D:/SFI');
+  // Repo root resolved from this file's location (genesis/scripts/ → ../..) so the
+  // scan actually runs on any machine. It used to be hardcoded to D:/SFI, which on
+  // every non-Windows host walked nothing and printed SCAN_OK — a false pass right
+  // before an auto push.
+})(path.resolve(__dirname, '..', '..'));
 if (hits.length) {
   console.log('SENSITIVE_FAIL: ' + hits.length + ' hit(s)');
   hits.forEach(h => console.log('  ' + h));
