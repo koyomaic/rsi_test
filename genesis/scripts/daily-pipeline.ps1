@@ -12,7 +12,7 @@ $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
 
 $prompt = Get-Content -Raw -Encoding UTF8 -LiteralPath "D:\SFI\genesis\scripts\pipeline-prompt.txt"
 
-opencode run --agent genesis -m alibaba-cn/glm-5.2 --auto --title "glass-daily-pipeline" $prompt 2>&1 | Add-Content -Path $log -Encoding UTF8
+opencode run --agent genesis -m chambroad/glm-5.2 --auto --title "glass-daily-pipeline" $prompt 2>&1 | Add-Content -Path $log -Encoding UTF8
 
 # Stage 4: push notifications via dingtalk (read UTF-8 files; avoids PowerShell->python encoding issues)
 # Push order: report first (trading decision info), then brief (daily review)
