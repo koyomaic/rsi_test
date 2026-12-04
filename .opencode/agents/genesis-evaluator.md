@@ -6,8 +6,18 @@ permissions:
   - action: "*"
     resource: "*"
     effect: allow
+  # v2：运行时评估授权（用户裁定 2026-12-04「给齐任务所需权限」）——工作流第2步「按任务的
+  # 「执行」字段操作被测对象」需要派遣被测 agent 干跑；此前 subagent 全禁，运行时验证只能
+  # 积压给 genesis 代跑（registry 多条「运行时验证待今晚pipeline」即此欠账）。现为窄放行：
+  # 允许派遣被测对象，仅禁元智能体互派（防递归自评/自部署），后匹配优先。
   - action: subagent
-    resource: "*"
+    resource: "genesis"
+    effect: deny
+  - action: subagent
+    resource: "genesis-architect"
+    effect: deny
+  - action: subagent
+    resource: "genesis-evaluator"
     effect: deny
   - action: edit
     resource: .opencode/**

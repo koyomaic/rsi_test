@@ -2,3 +2,6 @@
 # imported external data: keep large seat member files out of git (hashes in SHA256SUMS.json)
 glass/research/imported-data/seats/seat_member_history.json
 glass/research/imported-data/seats/seat_member_history_pre2015.json
+
+# v6 脚本层: CZCE/99qh 抓取缓存不入库(幂等缓存,与 imported-data 同理)
+glass/data-cache/
