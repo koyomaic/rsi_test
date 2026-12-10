@@ -1,0 +1,13 @@
+{
+  "schema": "genesis.shadow/1",
+  "candidate": {
+    "version": 8,
+    "since": "2026-12-12",
+    "started_at": "2026-12-10T20:07:22",
+    "hypothesis": "移仓换月加速期过滤持仓类信号并收紧做空证据要求，能否提高北极星（净盈亏点数/交易日）",
+    "file": "genesis/variants/glass-researcher.v8.20261208-1750.md",
+    "incumbent": "v7",
+    "origin": "demote"
+  },
+  "history": []
+}
