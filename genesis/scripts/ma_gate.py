@@ -29,6 +29,9 @@
                                          某期的某几项判定为「不改规格」；之后不再催
   review  --issue D --note "..."         记一期已了结周票的复盘；之后不再催
 
+现役规格被闸门以外的改动改过时（两半的校验值与登记的对不上）：status 标出、due 列为待办、promote 拒绝上线，
+等用户处理（改回去，或按新内容重新登记基线）。
+
 关口规则（门槛常量见下，可随时调整）：
   合规类（compliance）：最新一期确有未通过的核对项，候选声明的 fixes 与之对得上，且候选已在沙盒
                       重做同一期并全部通过核对（调度器私有目录 data/genesis-ma/state/ 下的 dryrun-v<N>.json、.md、.brief.md）。
@@ -157,6 +160,18 @@ def record_by_version(reg, version):
         if str(rec.get("version")) == str(version):
             return rec
     return None
+
+
+def live_drift(reg=None):
+    """现役规格的两半与登记时的校验值不一致 = 闸门以外的改动
+    （创世与评估员被权限拦着，所以只可能是人工或别的会话改的）；返回被改过的那一半的名单"""
+    act = active_record(reg if reg is not None else load_reg()) or {}
+    out = []
+    for name, path, key in (("甲醇仓的 ma-weekly.md", MA_SPEC, "sha256_spec"),
+                            ("调度器的 prompts/weekly_ma.md", MA_PROMPT, "sha256_prompt")):
+        if act.get(key) and (not os.path.exists(path) or G.sha256_file(path) != act[key]):
+            out.append(name)
+    return out
 
 
 def append_record(reg, **fields):
@@ -354,12 +369,15 @@ def _dryrun_result(version):
 def promote_blockers(rec, reg=None, live_fails=None):
     """按关口规则列出还不能上线的原因；空列表 = 可以上线"""
     v = str(rec.get("version"))
+    out = []
+    drift = live_drift(reg)
+    if drift:
+        out.append("现役规格与登记不一致（" + "、".join(drift) + " 被闸门以外的改动改过），等用户处理后再上线")
     paths = variant_paths(v)
     if paths is None:
-        return [f"找不到 v{v} 的候选规格文件"]
+        return out + [f"找不到 v{v} 的候选规格文件"]
     ctype = rec.get("change_type")
     fixes = [str(x) for x in (rec.get("fixes") or [])]
-    out = []
     if ctype == "compliance":
         if live_fails is None:
             live_fails = (collect(reg or load_reg()).get("latest") or {}).get("fail_ids", [])
@@ -425,7 +443,7 @@ def collect(reg=None):
              if r.get("status") == "candidate" and str(r.get("version")) != str(act.get("version"))
              and record_by_version(reg, r.get("version")) is r]
     return {"agent": AGENT_ID, "active": act or None, "issues": rows, "score": score(rows), "latest": latest,
-            "candidates": cands,
+            "candidates": cands, "drift": live_drift(reg),
             "live": {"spec_sha256": G.sha256_file(MA_SPEC) if os.path.exists(MA_SPEC) else None,
                      "prompt_sha256": G.sha256_file(MA_PROMPT) if os.path.exists(MA_PROMPT) else None}}
 
@@ -436,6 +454,9 @@ def due_items(reg=None, st=None):
     st = st if st is not None else collect(reg)
     items = []
     lt = st["latest"]
+    for name in st.get("drift") or []:
+        items.append({"kind": "drift",
+                      "text": f"现役规格与登记不一致：{name} 被闸门以外的改动改过——不归你修，照实记录并提请用户处理"})
     if lt and lt["fail_ids"]:
         covered = set()
         for r in records(reg):
@@ -665,6 +686,8 @@ def print_status(st, items):
     print(f"甲醇周报 {AGENT_ID}｜现役 v{(act or {}).get('version') or '0'}｜已出刊 {sc['issues']} 期（已了结 {sc['settled']} 期）｜"
           f"周票 {sc['tickets']} 张（已平 {sc['closed']}、胜 {sc['wins']}、作废 {sc['voided']}）｜"
           f"净盈亏 {_pt(sc['net_points'])} 点｜每期 {'—' if sc['per_issue'] is None else format(sc['per_issue'], '+.2f')} 点")
+    if st.get("drift"):
+        print("现役规格与登记不一致：" + "、".join(st["drift"]) + " 被闸门以外的改动改过（暂停上线，等用户处理）")
     for r in st["issues"]:
         tk = f"{r['type']}{'多' if r['side'] == '多' else '空' if r['side'] == '空' else ''}单" if r["side"] else "不出票"
         print(f"  第 {r['issue']} 期：{r['direction'] or '—'}｜{tk}｜账本 {r['state']}｜"
