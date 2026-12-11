@@ -1,7 +1,7 @@
 {
   "schema": "genesis.registry/1",
   "note": "注册表只追加记录，不篡改历史。回滚通过追加 rollback 记录实现。",
-  "updated_at": "2026-12-10",
+  "updated_at": "2026-12-11",
   "agents": {
     "genesis": [
       {
@@ -189,6 +189,24 @@
         "replaces": 8,
         "sha256": "7a18b63062f7454d2aa3f8a9619d343e0d6b44148db7e184cc7fd89ecd50f344",
         "source_file": "genesis/variants/glass-researcher.v7.20261208-1745.md"
+      }
+    ],
+    "ma-weekly": [
+      {
+        "version": 1,
+        "parent": null,
+        "status": "active",
+        "file": "ma_researcher/.opencode/agents/ma-weekly.md + scheduler/prompts/weekly_ma.md",
+        "deployed_at": "2026-12-11",
+        "last_eval_at": null,
+        "goal": "甲醇(MA)每周六出周报：按基本面专家口径做供需平衡研判定方向，给出本周策略与周票，并出微信简讯",
+        "metrics": "G1 每期有周报正文、周票与简讯留档（ma_gate.py status 的已出刊期数）；G2 每期合规核对全部通过（ma_gate.py check --issue <期号>，退出码 0）；G3 已了结周票的净盈亏点数与每期平均点数（ma_gate.py status）",
+        "eval": null,
+        "note": "接管基线（用户 2026-12-11 批准）：首期 20261212 起按现规格原样出刊；此后规格只能经 genesis/scripts/ma_gate.py 按关口结论替换，创世与评估员不得直接改",
+        "gate": "ma-gate",
+        "trigger": "baseline",
+        "sha256_spec": "b15f1fd3510a71b109543fbbccb1d58f830081d5a255bf63ed0ca87dca7e429a",
+        "sha256_prompt": "ce3869d8513bf291884e424cc359abf95d24b95eb296938fb06bf624663aaf69"
       }
     ]
   },

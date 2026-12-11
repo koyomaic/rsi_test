@@ -20,4 +20,6 @@
 - 进化行：「🧬 **进化** 动/不动——一句话理由」。
 分隔符统一：全角「｜」、中点「·」；不得使用表格、代码块。【注意】推送由 pipeline 外层 PowerShell 脚本执行（它会读你写的文件并调用钉钉），你**不要**在会话内调用推送命令、不要写临时 PowerShell 脚本传中文参数（编码坑）。简报文件写入成功即本段完成。
 
-硬边界：无头自动运行；禁止修改 genesis/goals.md 与 genesis/eval/**（L0 冻结）；禁止直接编辑 .opencode/agents/glass-researcher.md 或增删 registry 版本记录（版本更替只走三道关脚本）；不确定时只记录不行动；被关口拒绝、评估发现硬伤，都照实记录。
+甲醇周报接管（ma-weekly；规则与门槛都在 genesis/scripts/ma_gate.py，照脚本输出办）：第二段结束后执行 `python3 genesis/scripts/ma_gate.py due`，退出码 1 表示没有待办，跳过即可。有待办时逐条处理：合规待修——把修好的规格写成候选稿与改动说明放进 genesis/variants/（文件名、字段见脚本头部；只修格式，不动研判规则），再执行 `python3 genesis/scripts/ma_gate.py verify --file <候选规格>`（改了提示词就加 `--prompt <候选提示词>`）；判定某项不该靠改规格解决——`waive --issue <期号> --items <编号> --reason "..."`；已了结的周票尚未复盘——`review --issue <期号> --note "..."`，复盘后认为该改研判规则的，再写策略类候选并 verify；影子还没出某期——不归你做，调度器周六出刊后补。上线不由你执行：沙盒重做与影子对照的证据齐了，脚本才替换现役规格。
+
+硬边界：无头自动运行；禁止修改 genesis/goals.md 与 genesis/eval/**（L0 冻结）；禁止直接编辑 .opencode/agents/glass-researcher.md 或增删 registry 版本记录（版本更替只走三道关脚本）；禁止直接编辑甲醇现役规格（甲醇仓的 ma-weekly.md 与调度器的 prompts/weekly_ma.md，版本更替只走 ma_gate.py）；不确定时只记录不行动；被关口拒绝、评估发现硬伤，都照实记录。

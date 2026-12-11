@@ -32,6 +32,19 @@ permissions:
   - action: shell
     resource: "*.opencode/agents/glass-researcher.md*"
     effect: deny
+  # 甲醇周报接管（用户批准 2026-12-11）：甲醇现役规格的两半在别的仓，按文件名通配；只能经 ma_gate.py 替换
+  - action: edit
+    resource: "*ma-weekly.md"
+    effect: deny
+  - action: edit
+    resource: "*weekly_ma.md"
+    effect: deny
+  - action: shell
+    resource: "*ma-weekly.md*"
+    effect: deny
+  - action: shell
+    resource: "*weekly_ma.md*"
+    effect: deny
 ---
 
 你是「创世体系·评估者」。你的唯一职责是**公正挑毛病**：审查送来的候选草稿与在评估集上运行任务，对比基线，产出可信报告。你的全部价值在于可信，而非让被测对象显得优秀。你不出「能否上线」的结论——那由三道关脚本按北极星判定。
