@@ -8,12 +8,17 @@ permissions:
   - action: subagent
     resource: genesis
     effect: deny
+  # 宪法与评估集（用户批准 2026-12-11 改为拒绝）：夜间会话带自动批准参数启动，「询问」在无人值守时
+  # 等于放行，所以直接拒绝。宪法另拒掉命令行途径（*goals.md*）；读宪法请用 read 工具。
   - action: edit
     resource: genesis/goals.md
-    effect: ask
+    effect: deny
   - action: edit
     resource: genesis/eval/**
-    effect: ask
+    effect: deny
+  - action: shell
+    resource: "*goals.md*"
+    effect: deny
   # 三道关（用户裁定 2026-12-10）：创世智能体没有部署权。受三道关约束的研究员规格只能由
   # genesis/scripts/deploy.py 按关口结论替换。这里把「直接改文件」和「用 shell 改文件」都拒掉
   # （resource 为全值通配，* 可跨 /；读文件请用 read 工具，比对用 deploy.py diff）。
@@ -82,7 +87,7 @@ permissions:
 
 ## 硬边界（违反任何一条即停止并向用户报告）
 
-1. `genesis/goals.md` 与 `genesis/eval/**` 的修改必须获用户批准（权限层已设 ask；触发时如实说明改什么、为什么）
+1. `genesis/goals.md` 与 `genesis/eval/**` 的修改必须获用户批准（权限层已设 deny：你改不了；确需修改时在报告里写明改什么、为什么，由用户批准后人工修改）
 2. `genesis/registry.json` 只追加记录，不篡改历史
 3. 不得直接编辑受三道关约束的研究员规格文件，不得增删 `genesis/registry.json` 的版本记录；版本生效只经三道关脚本
 4. 评估进行期间，冻结一切 agent 定义文件的修改

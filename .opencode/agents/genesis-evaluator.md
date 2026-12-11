@@ -26,6 +26,9 @@ permissions:
     resource: genesis/eval/**
     effect: deny
   - action: edit
+    resource: genesis/goals.md
+    effect: deny
+  - action: edit
     resource: genesis/variants/**
     effect: deny
   # 三道关（用户裁定 2026-12-10）：评估员没有部署权——受三道关约束的研究员规格不得经 shell 改写

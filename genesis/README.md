@@ -24,9 +24,9 @@
 
 | 路径 | 层 | 说明 | 变更权限 |
 |---|---|---|---|
-| `goals.md` | L0 | 目标、衡量标准、安全红线（宪法） | **仅用户批准**（权限 ask） |
+| `goals.md` | L0 | 目标、衡量标准、安全红线（宪法） | **仅用户批准**（权限 deny） |
 | `registry.json` | 记账 | 全部智能体的版本链与状态，**只追加** | genesis |
-| `eval/tasks/` | 评估集 | held-out 任务样本 | **仅用户批准**（权限 ask） |
+| `eval/tasks/` | 评估集 | held-out 任务样本 | **仅用户批准**（权限 deny） |
 | `variants/` | 草稿区 | architect 产出的候选版本 + 部署前备份 | architect / genesis |
 | `reports/` | 裁决区 | evaluator 产出的评估报告 | evaluator |
 | `.opencode/agents/` | L1 | 生效中的智能体定义 | 仅 genesis（经评估 PASS） |
