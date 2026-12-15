@@ -179,7 +179,7 @@
         "status": "active",
         "file": ".opencode/agents/glass-researcher.md",
         "deployed_at": "2026-12-10",
-        "last_eval_at": "2026-12-14",
+        "last_eval_at": "2026-12-15",
         "goal": "同v1（个体目标与衡量标准不变）",
         "metrics": "同v7：G1日报产出率；G2 win_rate>0.85且与journal逐笔一致；G3 entry_rate>=0.80；G4零违规；G5因子评分表产出率100%",
         "eval": null,
