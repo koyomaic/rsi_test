@@ -8,3 +8,6 @@ glass/data-cache/
 
 # Python 运行缓存不入库（2026-12-10：自动归档是全量提交）
 __pycache__/
+
+# 豆粕脚本层取数缓存不入库（2026-12-16：与 glass/data-cache/ 同理，幂等缓存）
+meal/data-cache/

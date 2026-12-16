@@ -1,0 +1,15 @@
+{
+  "as_of": "2026-12-16",
+  "contract": "M2705",
+  "trading_days": 1,
+  "signal_days": 1,
+  "entered": 0,
+  "entry_rate": 0.0,
+  "wins": 0,
+  "win_rate": 0,
+  "net_points": 0,
+  "violation_count": 0,
+  "data_missing_days": 0,
+  "consecutive_losses": 0,
+  "notes": "逐笔清单（脚本重算）：①12-17(多、2844、2798、2867,v1,待结算)。指标现状：entered=0，win_rate=0，entry_rate=0.0，violation_count=0，consecutive_losses=0，net_points=0。"
+}
