@@ -376,8 +376,14 @@ def cmd_shadow_enqueue(args):
     st = G.load_state()
     if st.get("candidate") and st["candidate"].get("sha256") == digest:
         fail("同一份草稿已在影子对照中")
-    if any(q.get("sha256") == digest for q in G.read_jsonl(G.QUEUE_FILE)):
+    queue = G.read_jsonl(G.QUEUE_FILE)
+    if any(q.get("sha256") == digest for q in queue):
         fail("同一份草稿已在影子队列中")
+    if len(queue) >= G.MAX_QUEUE:
+        # 硬上限（2026-12-16 用户批准）：强制复盘一亮灯就每晚催一个新候选，队列只增不减，
+        # 排在前面的永远轮不到。满员时先让队首测完，或用 shadow-drop 清掉不测的。
+        fail(f"影子队列已满（{len(queue)}/{G.MAX_QUEUE} 个未测候选），未入队："
+             "先让队首测完，或用 shadow-drop 清掉不打算测的候选", 2)
     os.makedirs(os.path.join(G.SHADOW_DIR, "drafts"), exist_ok=True)
     dst = os.path.join(G.SHADOW_DIR, "drafts", f"{G.today()}-{digest[:8]}-{os.path.basename(src)}")
     shutil.copyfile(src, dst)  # 入队即定格：之后原草稿再改不影响队列

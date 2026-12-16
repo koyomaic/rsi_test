@@ -43,7 +43,7 @@ PERF = os.path.join(REPO, "glass", "performance.json")
 DAILY_DIR = os.path.join(REPO, "glass", "daily")
 SHADOW_HOME = os.environ.get("GENESIS_SHADOW_HOME", "")
 
-# 判定阈值（默认值；用户 2026-12-10 批准方案时未改）
+# 判定阈值（默认值；用户 2026-12-10 批准方案时未改；ZERO_ENTRY_DAYS / MAX_QUEUE 为 2026-12-16 用户批准新增）
 MIN_ENTRIES = 20        # 影子候选：最少入场笔数
 MIN_DAYS = 30           # 影子对照：最少交易日
 MAX_DAYS = 60           # 影子对照：满 60 个交易日仍未转正即淘汰
@@ -55,6 +55,8 @@ ACTIVE_STATUSES = ("active", "probation")
 
 PARAMS_HEADING = "五、策略参数基线"  # L1 参数：只能走影子关，修复关不得改
 MISSING_STREAK = 3       # 影子候选：连续 3 个对照日没出研判行 → 按不可靠淘汰
+ZERO_ENTRY_DAYS = 10     # 影子候选：对照满 10 日仍零入场、而现役同期有入场 → 拿不到转正样本，按无法取证淘汰
+MAX_QUEUE = 3            # 影子队列：最多排 3 个未测候选，满员时不再收新草稿
 FAULT_FRESH_DAYS = 7     # 修复关只认最近 7 天内的故障记录（旧故障不能当改行为的借口）
 FAULT_AHEAD_DAYS = 7     # 台账行按目标日命名，可比写入当晚晚几天（周五晚写周一的行）：允许日期比今天晚这么多天
 
@@ -637,6 +639,13 @@ def shadow_verdict(main_rows, st, shadow_rows, shadow_format_errors=0):
         verdict, reason = "eliminate", f"影子台账有 {shadow_format_errors} 处格式错误"
     elif streak >= MISSING_STREAK:
         verdict, reason = "eliminate", f"连续 {streak} 个对照日没有产出研判行"
+    elif days >= ZERO_ENTRY_DAYS and entered_c == 0 and ist["entered"] > 0 and valid <= shadow_days:
+        # 过滤型候选的常见死法：按自己的假设把信号全过滤掉 → 永远攒不够 MIN_ENTRIES 笔入场，
+        # 既转不了正、也不会被判「低 20%」（那一条要求样本够），只能白占影子位等到 MAX_DAYS。
+        # 条件刻意收紧：现役同期必须有过入场（大盘都不出手的日子不算候选的错），
+        # 且候选每个对照日都出了研判行（缺行由上面 MISSING_STREAK 那条管）。
+        verdict, reason = "eliminate", (f"对照满 {days} 个交易日候选仍零入场（现役同期入场 {ist['entered']} 笔），"
+                                        "拿不到转正所需的样本，按无法取证淘汰")
     elif promote:
         verdict = "promote"
         gap = diff / abs(ns_i) * 100 if ns_i else None
