@@ -63,9 +63,11 @@ def lint(journal, perf_path=None):
     for i, ln in enumerate(lines, 1):
         if not re.match(r"^\|\s*\d{4}-\d{2}-\d{2}\s*\|", ln):
             continue
-        c = _cells(ln)
+        # 备注里出现竖线属正常（与 lib_meal.journal_parse 同规则：前 14 列按竖线切，备注取余下全文）；
+        # 不足 15 列时 journal_cells 返回空列表
+        c = L.journal_cells(ln)
         if len(c) != 15:
-            errs.append("第 %d 行列数 %d ≠ 15（列错位）：%s" % (i, len(c), ln[:80]))
+            errs.append("第 %d 行列数 %d ≠ 15（列错位）：%s" % (i, len(_cells(ln)), ln[:80]))
             continue
         d, contract, dirn, trig, stop, tgt, src, ver, status = c[:9]
         entry, etype, exitp, pnl, viol = c[9:14]

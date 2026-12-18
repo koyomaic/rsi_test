@@ -1,14 +1,18 @@
 {
-  "generated_at": "2026-11-26 08:56:29",
+  "generated_at": "2026-12-18 16:01:10",
   "script": "genesis/scripts/g5g6-metrics.js",
   "framework_ref": "glass/framework.md §8.2（G5/G6 逐字口径）",
   "adopted_practices": "Winkler(α=0.1) + 朴素基线 + 分层一致性统计（吸收自 fg_researcher 双轨实践）",
-  "price_sources": "20261104←表:20261118.md | 20261105←表:20261118.md | 20261106←表:20261118.md | 20261109←表:20261118.md | 20261110←表:20261118.md | 20261111←表:20261118.md | 20261112←表:20261118.md | 20261113←表:20261119.md | 20261116←表:20261120.md | 20261117←表:20261123.md | 20261118←表:20261124.md | 20261119←A式:20261119.md | 20261120←A式:20261120.md | 20261123←A式:20261123.md | 20261124←A式:20261124.md | 20261125←A式:20261125.md",
+  "price_sources": "20261104 FG2701←表:20261118.md | 20261105 FG2701←表:20261118.md | 20261106 FG2701←表:20261118.md | 20261109 FG2701←表:20261118.md | 20261110 FG2701←表:20261118.md | 20261111 FG2701←表:20261118.md | 20261112 FG2701←表:20261118.md | 20261113 FG2701←表:20261119.md | 20261116 FG2701←表:20261120.md | 20261117 FG2701←表:20261123.md | 20261118 FG2701←表:20261124.md | 20261119 FG2701←A式:20261119.md | 20261120 FG2701←A式:20261120.md | 20261123 FG2701←A式:20261123.md | 20261124 FG2701←A式:20261124.md | 20261125 FG2701←A式:20261125.md | 20261126 FG2701←表K:20261126.md | 20261130 FG2701←表K:20261130.md | 20261201 FG2701←表K:20261201.md | 20261202 FG2701←表K:20261202.md | 20261203 FG2701←表K:20261203.md | 20261204 FG2701←表K:20261207.md | 20261207 FG2701←表K:20261208.md | 20261208 FG2701←表K:20261209.md | 20261209 FG2701←表K:20261210.md | 20261210 FG2701←表K:20261211.md | 20261211 FG2703←表K:20261214.md | 20261214 FG2703←表K:20261215.md | 20261215 FG2703←表K:20261216.md | 20261216 FG2703←表K:20261217.md | 20261217 FG2703←行K:20261218.md",
+  "warnings": [],
   "days": [
     {
+      "file": "20261117.md",
       "pred_date": "20261117",
       "target_date": "20261118",
+      "contract": "FG2701",
       "direction": "偏空",
+      "direction_raw": "- **方向：偏空**（顺势偏空，非强空——目标保守设置）",
       "fundamental": null,
       "layer": "无基本面层",
       "base_close": 883,
@@ -44,9 +48,12 @@
       "naive_covered": false
     },
     {
+      "file": "20261118.md",
       "pred_date": "20261118",
       "target_date": "20261119",
+      "contract": "FG2701",
       "direction": "偏多",
+      "direction_raw": "- **方向：偏多**",
       "fundamental": null,
       "layer": "无基本面层",
       "base_close": 899,
@@ -82,9 +89,12 @@
       "naive_covered": true
     },
     {
+      "file": "20261119.md",
       "pred_date": "20261119",
       "target_date": "20261120",
+      "contract": "FG2701",
       "direction": "偏空",
+      "direction_raw": "- **方向：偏空**",
       "fundamental": null,
       "layer": "无基本面层",
       "base_close": 904,
@@ -120,9 +130,12 @@
       "naive_covered": false
     },
     {
+      "file": "20261120.md",
       "pred_date": "20261120",
       "target_date": "20261123",
+      "contract": "FG2701",
       "direction": "偏空",
+      "direction_raw": "- **方向：偏空**",
       "fundamental": "中性",
       "layer": "中性差",
       "base_close": 885,
@@ -158,9 +171,12 @@
       "naive_covered": false
     },
     {
+      "file": "20261123.md",
       "pred_date": "20261123",
       "target_date": "20261124",
+      "contract": "FG2701",
       "direction": "偏空",
+      "direction_raw": "- **方向：偏空**",
       "fundamental": "偏多",
       "layer": "反向冲突",
       "base_close": 867,
@@ -196,9 +212,12 @@
       "naive_covered": true
     },
     {
+      "file": "20261124.md",
       "pred_date": "20261124",
       "target_date": "20261125",
+      "contract": "FG2701",
       "direction": "偏空",
+      "direction_raw": "- **方向：偏空（减弱）**",
       "fundamental": "偏多",
       "layer": "反向冲突",
       "base_close": 872,
@@ -232,46 +251,617 @@
       ],
       "naive_winkler": 18,
       "naive_covered": true
+    },
+    {
+      "file": "20261125.md",
+      "pred_date": "20261125",
+      "target_date": "20261126",
+      "contract": "FG2701",
+      "direction": "偏多",
+      "direction_raw": "- 技术方向=偏多（高低点同步上移首次+连续两日收阳+减仓上行+ATR5收敛）",
+      "fundamental": "中性",
+      "layer": "中性差",
+      "base_close": 877,
+      "target": {
+        "o": 879,
+        "h": 894,
+        "l": 871,
+        "c": 887
+      },
+      "base_src": "A式:20261125.md",
+      "tgt_src": "表K:20261126.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": true,
+        "correct": true
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.913,
+        "contained": false
+      },
+      "range": [
+        860,
+        892
+      ],
+      "range_kind": "S2–R2 全幅",
+      "winkler_1d": 32,
+      "naive_range": [
+        868,
+        884
+      ],
+      "naive_winkler": 76,
+      "naive_covered": false
+    },
+    {
+      "file": "20261126.md",
+      "pred_date": "20261126",
+      "target_date": "20261127",
+      "direction": "偏多",
+      "direction_raw": "**方向：偏多**",
+      "status": "INCOMPLETE",
+      "reason": "目标日K缺失"
+    },
+    {
+      "file": "20261130.md",
+      "pred_date": "20261130",
+      "target_date": "20261201",
+      "contract": "FG2701",
+      "direction": "偏多",
+      "direction_raw": "**方向：偏多**",
+      "fundamental": "偏多",
+      "layer": "一致",
+      "base_close": 888,
+      "target": {
+        "o": 881,
+        "h": 887,
+        "l": 871,
+        "c": 883
+      },
+      "base_src": "表K:20261130.md",
+      "tgt_src": "表K:20261201.md",
+      "actual_move": "down",
+      "g5": {
+        "counted": true,
+        "correct": false
+      },
+      "g6": {
+        "na": false,
+        "coverage": 1,
+        "contained": true
+      },
+      "range": [
+        860,
+        900
+      ],
+      "range_kind": "S2–R2 全幅",
+      "winkler_1d": 40,
+      "naive_range": [
+        880,
+        902
+      ],
+      "naive_winkler": 22,
+      "naive_covered": true
+    },
+    {
+      "file": "20261201.md",
+      "pred_date": "20261201",
+      "target_date": "20261202",
+      "contract": "FG2701",
+      "direction": "中性",
+      "direction_raw": "**方向：中性偏弱**",
+      "fundamental": "中性",
+      "layer": "一致",
+      "base_close": 883,
+      "target": {
+        "o": 883,
+        "h": 890,
+        "l": 870,
+        "c": 876
+      },
+      "base_src": "表K:20261201.md",
+      "tgt_src": "表K:20261202.md",
+      "actual_move": "down",
+      "g5": {
+        "counted": false,
+        "correct": null
+      },
+      "g6": {
+        "na": false,
+        "coverage": 1,
+        "contained": true
+      },
+      "range": [
+        860,
+        902
+      ],
+      "range_kind": "S2–R2 全幅",
+      "winkler_1d": 42,
+      "naive_range": [
+        871,
+        887
+      ],
+      "naive_winkler": 16,
+      "naive_covered": true
+    },
+    {
+      "file": "20261202.md",
+      "pred_date": "20261202",
+      "target_date": "20261203",
+      "contract": "FG2701",
+      "direction": "偏空",
+      "direction_raw": "**方向：偏空**",
+      "fundamental": "中性",
+      "layer": "中性差",
+      "base_close": 876,
+      "target": {
+        "o": 874,
+        "h": 901,
+        "l": 867,
+        "c": 886
+      },
+      "base_src": "表K:20261202.md",
+      "tgt_src": "表K:20261203.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": true,
+        "correct": false
+      },
+      "g6": {
+        "na": false,
+        "coverage": 1,
+        "contained": true
+      },
+      "range": [
+        860,
+        902
+      ],
+      "range_kind": "S2–R2 全幅",
+      "winkler_1d": 42,
+      "naive_range": [
+        870,
+        890
+      ],
+      "naive_winkler": 20,
+      "naive_covered": true
+    },
+    {
+      "file": "20261203.md",
+      "pred_date": "20261203",
+      "target_date": "20261204",
+      "contract": "FG2701",
+      "direction": "偏空",
+      "direction_raw": "**方向：偏空**",
+      "fundamental": "中性",
+      "layer": "中性差",
+      "base_close": 886,
+      "target": {
+        "o": 887,
+        "h": 889,
+        "l": 870,
+        "c": 872
+      },
+      "base_src": "表K:20261203.md",
+      "tgt_src": "表K:20261207.md",
+      "actual_move": "down",
+      "g5": {
+        "counted": true,
+        "correct": true
+      },
+      "g6": {
+        "na": false,
+        "coverage": 1,
+        "contained": true
+      },
+      "range": [
+        860,
+        900
+      ],
+      "range_kind": "S2–R2 全幅",
+      "winkler_1d": 40,
+      "naive_range": [
+        867,
+        901
+      ],
+      "naive_winkler": 34,
+      "naive_covered": true
+    },
+    {
+      "file": "20261207.md",
+      "pred_date": "20261204",
+      "target_date": "20261207",
+      "contract": "FG2701",
+      "direction": "偏空",
+      "direction_raw": "**方向：偏空**",
+      "fundamental": "中性",
+      "layer": "中性差",
+      "base_close": 872,
+      "target": {
+        "o": 874,
+        "h": 876,
+        "l": 852,
+        "c": 856
+      },
+      "base_src": "表K:20261207.md",
+      "tgt_src": "表K:20261208.md",
+      "actual_move": "down",
+      "g5": {
+        "counted": true,
+        "correct": true
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.375,
+        "contained": false
+      },
+      "range": [
+        867,
+        912
+      ],
+      "range_kind": "S2–R2 全幅",
+      "winkler_1d": 265,
+      "naive_range": [
+        870,
+        889
+      ],
+      "naive_winkler": 299,
+      "naive_covered": false
+    },
+    {
+      "file": "20261208.md",
+      "pred_date": "20261207",
+      "target_date": "20261208",
+      "contract": "FG2701",
+      "direction": "偏空",
+      "direction_raw": "**方向：偏空（破位顺势）**",
+      "fundamental": "中性",
+      "layer": "中性差",
+      "base_close": 856,
+      "target": {
+        "o": 855,
+        "h": 871,
+        "l": 851,
+        "c": 868
+      },
+      "base_src": "表K:20261208.md",
+      "tgt_src": "表K:20261209.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": true,
+        "correct": false
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.55,
+        "contained": false
+      },
+      "range": [
+        860,
+        889
+      ],
+      "range_kind": "S2–R2 全幅",
+      "winkler_1d": 29,
+      "naive_range": [
+        852,
+        876
+      ],
+      "naive_winkler": 24,
+      "naive_covered": true
+    },
+    {
+      "file": "20261209.md",
+      "pred_date": "20261208",
+      "target_date": "20261209",
+      "contract": "FG2701",
+      "direction": "中性",
+      "direction_raw": "**技术方向：中性（短线偏反弹，不确认转多）**",
+      "fundamental": "偏多",
+      "layer": "中性差",
+      "base_close": 868,
+      "target": {
+        "o": 870,
+        "h": 877,
+        "l": 866,
+        "c": 873
+      },
+      "base_src": "表K:20261209.md",
+      "tgt_src": "表K:20261210.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": false,
+        "correct": null
+      },
+      "g6": {
+        "na": false,
+        "coverage": 1,
+        "contained": true
+      },
+      "range": [
+        851,
+        880
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 29,
+      "naive_range": [
+        851,
+        871
+      ],
+      "naive_winkler": 60,
+      "naive_covered": false
+    },
+    {
+      "file": "20261210.md",
+      "pred_date": "20261209",
+      "target_date": "20261210",
+      "contract": "FG2701",
+      "direction": "偏多",
+      "direction_raw": "**技术方向：弱偏多（连续反弹但未确认转强）**",
+      "fundamental": "偏多",
+      "layer": "一致",
+      "base_close": 873,
+      "target": {
+        "o": 874,
+        "h": 882,
+        "l": 871,
+        "c": 877
+      },
+      "base_src": "表K:20261210.md",
+      "tgt_src": "表K:20261211.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": true,
+        "correct": true
+      },
+      "g6": {
+        "na": false,
+        "coverage": 1,
+        "contained": true
+      },
+      "range": [
+        855,
+        883
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 28,
+      "naive_range": [
+        866,
+        877
+      ],
+      "naive_winkler": 11,
+      "naive_covered": true
+    },
+    {
+      "file": "20261211.md",
+      "pred_date": "20261210",
+      "target_date": "20261211",
+      "direction": "偏多",
+      "direction_raw": "**技术方向：弱偏多（三连阳结构抬升，但未确认转强）**",
+      "base_contract": "FG2701",
+      "target_contract": "FG2703",
+      "status": "INCOMPLETE",
+      "reason": "合约切换"
+    },
+    {
+      "file": "20261214.md",
+      "pred_date": "20261211",
+      "target_date": "20261214",
+      "contract": "FG2703",
+      "direction": "偏空",
+      "direction_raw": "**技术方向：偏空（但处双底临界，破位未确认）**",
+      "fundamental": "偏多",
+      "layer": "反向冲突",
+      "base_close": 859,
+      "target": {
+        "o": 857,
+        "h": 862,
+        "l": 849,
+        "c": 850
+      },
+      "base_src": "表K:20261214.md",
+      "tgt_src": "表K:20261215.md",
+      "actual_move": "down",
+      "g5": {
+        "counted": true,
+        "correct": true
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.6923,
+        "contained": false
+      },
+      "range": [
+        853,
+        870
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 77,
+      "naive_range": [
+        853,
+        870
+      ],
+      "naive_winkler": 77,
+      "naive_covered": false
+    },
+    {
+      "file": "20261215.md",
+      "pred_date": "20261214",
+      "target_date": "20261215",
+      "contract": "FG2703",
+      "direction": "偏空",
+      "direction_raw": "**技术方向：偏空（破位初步兑现，待12-15确认有效性）**",
+      "fundamental": "偏多",
+      "layer": "反向冲突",
+      "base_close": 850,
+      "target": {
+        "o": 850,
+        "h": 858,
+        "l": 849,
+        "c": 854
+      },
+      "base_src": "表K:20261215.md",
+      "tgt_src": "表K:20261216.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": true,
+        "correct": false
+      },
+      "g6": {
+        "na": false,
+        "coverage": 1,
+        "contained": true
+      },
+      "range": [
+        849,
+        862
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 13,
+      "naive_range": [
+        849,
+        862
+      ],
+      "naive_winkler": 13,
+      "naive_covered": true
+    },
+    {
+      "file": "20261216.md",
+      "pred_date": "20261215",
+      "target_date": "20261216",
+      "contract": "FG2703",
+      "direction": "中性",
+      "direction_raw": "**技术方向：中性（破位失败后的窄幅反抽，方向待选择）**",
+      "fundamental": "偏多",
+      "layer": "中性差",
+      "base_close": 854,
+      "target": {
+        "o": 856,
+        "h": 875,
+        "l": 855,
+        "c": 873
+      },
+      "base_src": "表K:20261216.md",
+      "tgt_src": "表K:20261217.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": false,
+        "correct": null
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.35,
+        "contained": false
+      },
+      "range": [
+        849,
+        862
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 233,
+      "naive_range": [
+        849,
+        858
+      ],
+      "naive_winkler": 309,
+      "naive_covered": false
+    },
+    {
+      "file": "20261217.md",
+      "pred_date": "20261216",
+      "target_date": "20261217",
+      "contract": "FG2703",
+      "direction": "偏多",
+      "direction_raw": "**技术方向：偏多（放量反包突破，顺势；但单日+20后防回踩、不追高）**",
+      "fundamental": "偏多",
+      "layer": "一致",
+      "base_close": 873,
+      "target": {
+        "o": 871,
+        "h": 885,
+        "l": 871,
+        "c": 882
+      },
+      "base_src": "表K:20261217.md",
+      "tgt_src": "行K:20261218.md",
+      "actual_move": "up",
+      "g5": {
+        "counted": true,
+        "correct": true
+      },
+      "g6": {
+        "na": false,
+        "coverage": 0.2857,
+        "contained": false
+      },
+      "range": [
+        866,
+        875
+      ],
+      "range_kind": "核心区间",
+      "winkler_1d": 149,
+      "naive_range": [
+        855,
+        875
+      ],
+      "naive_winkler": 160,
+      "naive_covered": false
+    },
+    {
+      "file": "20261218.md",
+      "pred_date": "20261217",
+      "target_date": "20261218",
+      "direction": "偏多",
+      "direction_raw": "方向：**偏多**。",
+      "status": "INCOMPLETE",
+      "reason": "目标日K缺失"
     }
   ],
   "summary": {
     "window": {
       "first": "20261117",
-      "last": "20261125"
+      "last": "20261218",
+      "pairs": 22
     },
     "g5": {
-      "valid_days": 6,
-      "non_neutral": 6,
-      "correct": 3,
-      "accuracy": 0.5,
-      "direction_coverage": 1,
+      "valid_days": 19,
+      "non_neutral": 16,
+      "correct": 9,
+      "accuracy": 0.5625,
+      "direction_coverage": 0.8421,
       "sample_discipline": "诊断级（非中性<20，不作结果性进化宣称）"
     },
     "g6": {
-      "valid_samples": 6,
+      "valid_samples": 19,
       "na_count": 0,
-      "mean_coverage": 0.5849,
-      "full_contain_rate": 0.1667,
-      "mean_winkler_1d": 105.7,
-      "naive_mean_winkler": 106,
-      "naive_covered_rate": 0.5,
+      "mean_coverage": 0.7197,
+      "full_contain_rate": 0.4211,
+      "mean_winkler_1d": 87,
+      "naive_mean_winkler": 92.5,
+      "naive_covered_rate": 0.5263,
       "sample_discipline": "诊断级（有效样本<20）"
     },
     "baselines": {
-      "n": 6,
-      "up_days": 4,
-      "down_days": 2,
-      "always_long": 0.6667,
-      "always_short": 0.3333,
-      "persist": 0.6,
+      "n": 19,
+      "up_days": 12,
+      "down_days": 7,
+      "always_long": 0.6316,
+      "always_short": 0.3684,
+      "persist": 0.625,
       "note": "基线窗口=本台账样本窗（小样本诊断口径）"
     },
     "layers": {
-      "conflict_days": 2,
-      "agree_days": 0,
-      "conflict_g5": 0,
-      "agree_g5": null,
+      "conflict_days": 4,
+      "agree_days": 4,
+      "conflict_g5": 0.25,
+      "agree_g5": 0.6667,
       "note": "基本面×技术层一致性对方向准确率的影响（诊断）"
+    },
+    "incomplete": {
+      "count": 3,
+      "reasons": {
+        "目标日K缺失": 2,
+        "合约切换": 1
+      },
+      "note": "INCOMPLETE = 不满足 §8.2「完整基日/目标日行情 + 偏多/偏空预测」的样本，逐条列明原因，不计入任何分子分母"
     }
   }
 }

@@ -226,15 +226,25 @@ def north_star_exact(st):
 
 
 # ---------- 校验器 ----------
+def parse_journal_lines(lines):
+    """台账行 → [{idx, cells, line}]。解析规则只有一处：lib_glass.journal_cells
+    （前 14 列按竖线切分，第 15 列备注整段保留——备注里的竖线是历史惯例，不算分隔符）"""
+    return [{"idx": i, "cells": c, "line": ln}
+            for i, ln in enumerate(lines)
+            for c in [L.journal_cells(ln)]
+            if re.match(r"^\|\s*\d{4}-\d{2}-\d{2}\s*\|", ln) and len(c) == 15]
+
+
 def lint_journal_lines(lines):
     """台账格式校验：只看前 15 列的形状（备注列内出现竖线属历史惯例，不算错）"""
     errs = []
     for i, line in enumerate(lines, 1):
         if not re.match(r"^\|\s*\d{4}-\d{2}-\d{2}\s*\|", line):
             continue
-        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        c = L.journal_cells(line)
         if len(c) < 15:
-            errs.append({"line": i, "date": c[0], "error": f"列数不足 15（实际 {len(c)}）"})
+            raw = [x.strip() for x in line.strip().strip("|").split("|")]
+            errs.append({"line": i, "date": raw[0], "error": f"列数不足 15（实际 {len(raw)}）"})
             continue
         if c[L.C_VIOL] not in ("是", "否"):
             errs.append({"line": i, "date": c[0], "error": f"违规列应为 是/否，实际「{c[L.C_VIOL][:10]}」"})
@@ -250,13 +260,7 @@ def lint_journal_lines(lines):
 def lint_artifacts(journal_lines, perf_obj, report_text):
     """台账 + 指标文件 + 最新日报 三项格式校验，返回错误列表（空 = 通过）"""
     errs = lint_journal_lines(journal_lines)
-    # 台账行解析（与 lib_glass.journal_parse 同规则：前 15 列）
-    parsed = []
-    for i, line in enumerate(journal_lines):
-        if re.match(r"^\|\s*\d{4}-\d{2}-\d{2}\s*\|", line):
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if len(cells) >= 15:
-                parsed.append({"idx": i, "cells": cells[:15], "line": line})
+    parsed = parse_journal_lines(journal_lines)
     if isinstance(perf_obj, dict):
         st = stats(parsed)
         for key in ("trading_days", "entered", "wins", "net_points", "violation_count"):
@@ -533,8 +537,7 @@ def evidence_format_error(day=None):
         return {"verified": bool(errs), "errors": errs[:10], "error_count": len(errs)}
     ymd = norm_day(day)
     errs = [e for e in lint_journal_lines(lines) if norm_day(e.get("date", "")) == ymd]
-    parsed = [{"cells": [c.strip() for c in ln.strip().strip("|").split("|")][:15]}
-              for ln in lines if re.match(r"^\|\s*\d{4}-\d{2}-\d{2}\s*\|", ln)]
+    parsed = parse_journal_lines(lines)
     if isinstance(perf_obj, dict) and perf_obj.get("as_of") == day and parsed:
         st = stats(parsed)
         for key in ("trading_days", "entered", "wins", "net_points", "violation_count"):

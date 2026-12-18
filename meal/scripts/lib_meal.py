@@ -196,6 +196,18 @@ def sunsirs_crosscheck(ymd, contract):
 
 
 # ---------- journal 台账 ----------
+def journal_cells(line):
+    """台账行 → 15 列单元格（不足 15 列返回空列表）。前 14 列按竖线切分；
+    第 15 列（备注）取余下全文——备注正文里的竖线属于备注，不再当分隔符
+    （否则结算整行重写时，备注在第一个竖线之后的部分会被静默截掉；与 lib_glass 同规则）"""
+    parts = line.strip().split("|", 15)
+    if len(parts) < 16:
+        return []
+    cells = [c.strip() for c in parts[1:15]]
+    cells.append(parts[15].strip().rstrip("|").strip())
+    return cells
+
+
 def journal_parse(path=JOURNAL):
     """解析台账 → 行列表。每行 {idx(文件行号), cells(15), line(原文)}"""
     rows = []
@@ -204,9 +216,9 @@ def journal_parse(path=JOURNAL):
     with open(path, "r", encoding="utf-8") as fh:
         for i, line in enumerate(fh):
             if re.match(r"^\|\s*\d{4}-\d{2}-\d{2}\s*\|", line):
-                cells = [c.strip() for c in line.strip().strip("|").split("|")]
-                if len(cells) >= 15:
-                    rows.append({"idx": i, "cells": cells[:15], "line": line.rstrip("\n")})
+                cells = journal_cells(line)
+                if len(cells) == 15:
+                    rows.append({"idx": i, "cells": cells, "line": line.rstrip("\n")})
     return rows
 
 
