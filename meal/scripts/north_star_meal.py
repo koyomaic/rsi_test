@@ -10,6 +10,11 @@
 用法：
   python3 meal/scripts/north_star_meal.py            # 人读摘要（进化日志与简报指标行照抄此输出）
   python3 meal/scripts/north_star_meal.py --json     # 完整结构
+  python3 meal/scripts/north_star_meal.py --cost-points 2   # 另加一行成本敏感读数（按「每笔入场往返成本 2 点」折算）
+
+补充口径（只读，不参与任何判定；北极星定义以 genesis/goals.md 为准）：
+  · 成本敏感口径：净盈亏 − 每笔入场往返成本 × 入场笔数，再 ÷ 交易日。成本由 --cost-points 给出，默认 0。
+    不传 --cost-points 时输出与从前逐字相同（meal-researcher.md 要求逐字照抄本脚本的默认输出）。
 """
 import argparse
 import json
@@ -50,7 +55,18 @@ def entered_pnls(rows):
     return out
 
 
-def compute(journal=None):
+def cost_view(st, cost_points=0.0):
+    """成本敏感口径（补充读数；与玻璃 north_star.py 的 cost_view 同一公式）：每笔入场扣 cost_points 点往返成本。
+    cost_points=0 时与北极星逐值相等。breakeven_cost = 每笔入场平均盈亏 = 往返成本的盈亏平衡点
+    （高于它整体就不赚钱）；没有入场时为 None"""
+    entered, days = st["entered"], st["trading_days"]
+    net = st["net_points"] - cost_points * entered
+    return {"cost_points": cost_points, "entered": entered, "net_after_cost": round(net, 2),
+            "per_trading_day": round(net / days, 2) if days else 0.0,
+            "breakeven_cost": round(st["net_points"] / entered, 2) if entered else None}
+
+
+def compute(journal=None, cost_points=0.0):
     rows = L.journal_parse(journal or L.JOURNAL)
     overall = stats(rows)
     pnls = entered_pnls(rows)
@@ -76,7 +92,10 @@ def compute(journal=None):
             "targets": {"win_rate": TARGET_WIN_RATE, "entry_rate": TARGET_ENTRY_RATE},
             "duty": duty, "review_required": review,
             "review_trigger": ("连亏 3 笔" if overall["consecutive_losses"] >= 3
-                               else ("近 10 笔胜率低于 0.7" if review else ""))}
+                               else ("近 10 笔胜率低于 0.7" if review else "")),
+            # 补充口径：只读，不参与任何判定；上面的既有字段原样不动
+            "supplementary": {"note": "补充口径：只读，不参与任何判定；北极星定义以 genesis/goals.md 为准",
+                              "cost": {"overall": cost_view(overall, cost_points)}}}
 
 
 def summary(res):
@@ -97,6 +116,12 @@ def summary(res):
     lines.append("简报指标行 📊 **指标** 北极星 **%.2f** ｜ 胜率 **%d/%d** ｜ 入场率 %d/%d ｜ 违规 **%d** ｜ 连亏 %d" % (
         o["north_star"], o["wins"], o["entered"], o["entered"], o["trading_days"],
         o["violation_count"], o["consecutive_losses"]))
+    cost = res["supplementary"]["cost"]["overall"]
+    if cost["cost_points"] > 0:  # 只有显式给了成本才多这一行：默认输出被逐字照抄，不能变
+        lines.insert(2, "成本口径（补充，不参与判定）每笔入场平均 %+g 点（往返成本的盈亏平衡点）｜按每笔入场往返成本 %g 点折算："
+                        "北极星 %+.2f 点/交易日（净 %+g 点 ÷ %d 个交易日）" % (
+                            cost["breakeven_cost"] if cost["breakeven_cost"] is not None else 0.0, cost["cost_points"],
+                            cost["per_trading_day"], cost["net_after_cost"], o["trading_days"]))
     return "\n".join(lines)
 
 
@@ -104,9 +129,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true", help="输出完整结构")
     ap.add_argument("--journal", default=None, help="台账路径（默认 meal/journal.md）")
+    ap.add_argument("--cost-points", type=float, default=0.0,
+                    help="补充口径：每笔入场往返成本（点）。默认 0，输出与从前逐字相同；大于 0 时另加一行成本敏感读数")
     args = ap.parse_args()
     try:
-        res = compute(args.journal)
+        res = compute(args.journal, args.cost_points)
     except Exception as e:  # noqa: BLE001
         print(json.dumps({"error": "%s: %s" % (type(e).__name__, e)}, ensure_ascii=False), file=sys.stderr)
         return 2

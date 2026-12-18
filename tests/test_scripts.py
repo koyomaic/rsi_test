@@ -9,7 +9,8 @@
   · 台账解析（玻璃、豆粕各测一遍）：备注含竖线时整段保留；不含竖线的行与旧规则逐格一致
   · 结算落盘（玻璃、豆粕各测一遍）：结算整行重写后，原备注（含竖线）完整保留并追加结算说明；其余行逐字不变
   · 三道关的台账解析与格式校验：与 lib_glass 同一规则；列数不足仍报错，备注含竖线不报错
-  · 北极星：补充口径（现役单独 / 成本敏感）不改动任何既有字段；成本为 0 时与北极星逐值相等
+  · 北极星：补充口径（现役单独 / 成本敏感）不改动任何既有字段；成本为 0 时与北极星逐值相等；
+    豆粕的成本口径只在显式给成本时多一行，默认输出逐字不变
   · 影子关 / 在岗关：把现行判定规则钉住——规则要变必须连测试一起改（改规则须经用户批准）
 """
 import contextlib
@@ -265,6 +266,37 @@ def gate_row(date, pnl=None, ver="v7"):
 def series(days, entered, pnl, ver="v7"):
     """entered 天入场（每笔 pnl 点），其余观望；日期用 2099 年，避开真实台账与跳过记录"""
     return [gate_row("2099-01-%02d" % (i + 1), pnl if i < entered else None, ver) for i in range(days)]
+
+
+NSM = load("north_star_meal_under_test", "meal/scripts/north_star_meal.py")
+
+
+class MealNorthStarCost(unittest.TestCase):
+    """豆粕北极星的成本口径：默认输出逐字不变（meal-researcher.md 要求照抄）；给了成本才另加一行；公式与玻璃一致"""
+
+    def journal(self, tmp):
+        d = DOMAINS["meal"]
+        path = os.path.join(tmp, "journal.md")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(HEADER + d.row("已结算", status="已入场", entry="2855", exit_type="目标", exit="2876", pnl="+21")
+                     + d.row("待结算"))  # 待结算日也计入分母：2 个交易日、1 笔入场、净 +21 点
+        return path
+
+    def test_cost_reading_is_supplementary_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base, cost = NSM.compute(self.journal(tmp)), NSM.compute(self.journal(tmp), 2.0)
+        for key in ("overall", "targets", "duty", "review_required", "review_trigger"):
+            self.assertEqual(cost[key], base[key])  # 既有字段原样不动
+        self.assertEqual(base["supplementary"]["cost"]["overall"],
+                         {"cost_points": 0.0, "entered": 1, "net_after_cost": 21.0, "per_trading_day": 10.5,
+                          "breakeven_cost": 21.0})  # 成本为 0 时与北极星逐值相等
+        self.assertEqual(cost["supplementary"]["cost"]["overall"],
+                         {"cost_points": 2.0, "entered": 1, "net_after_cost": 19.0, "per_trading_day": 9.5,
+                          "breakeven_cost": 21.0})
+        text = NSM.summary(cost).splitlines()
+        self.assertTrue(text[2].startswith("成本口径（补充，不参与判定）每笔入场平均 +21 点"))
+        self.assertIn("北极星 +9.50 点/交易日（净 +19 点 ÷ 2 个交易日）", text[2])
+        self.assertEqual("\n".join(text[:2] + text[3:]), NSM.summary(base))  # 去掉成本行即默认输出
 
 
 class GateVerdictRules(unittest.TestCase):
