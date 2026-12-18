@@ -274,29 +274,63 @@ class GateVerdictRules(unittest.TestCase):
                           "hypothesis": "测试", "file": "x.md"}}
     INCUMBENT = {"version": 7, "parent": 6}
 
-    def test_promote_when_sample_ok_and_all_three_not_worse(self):
+    def test_promote_when_sample_ok_and_profit_higher(self):
         main, shadow = series(30, 20, 1), series(30, 20, 2, "v8")
         out = G.shadow_verdict(main, self.CAND, shadow)
         self.assertEqual((out["days"], out["sample_ok"]), (30, True))
         self.assertEqual(out["north_star"], {"candidate": 1.3333, "incumbent": 0.6667, "diff": 0.6667})
-        self.assertEqual(out["verdict"], "promote")
+        self.assertEqual((out["verdict"], out["reason"]), ("promote", "北极星 1.33 对 0.67，高出 100%，胜率不低于现役"))
 
-    def test_filter_candidate_with_fewer_entries_never_promotes(self):
-        """现行规则的已知结构问题（待用户裁定，此处只钉住现状）：候选北极星更高，但入场比现役少 → 不能转正；
-        入场笔数够了也只是「继续观察」，满 60 个交易日淘汰"""
+    def test_filter_candidate_promotes_on_profit_despite_lower_entry_rate(self):
+        """用户裁定 2026-12-18：持续盈利是第一指标，盈利够就可以转——入场率不再是转正门槛。
+        候选少出手但每笔更赚（北极星高出 20% 以上）→ 转正，理由里如实写明入场率低于现役"""
         main, shadow = series(30, 30, 0.5), series(30, 24, 1, "v8")
         out = G.shadow_verdict(main, self.CAND, shadow)
-        self.assertGreater(out["north_star"]["candidate"], out["north_star"]["incumbent"])
         self.assertEqual((out["candidate_stats"]["entry_rate"], out["incumbent_stats"]["entry_rate"]), (0.8, 1.0))
+        self.assertEqual((out["candidate_stats"]["avg_pnl"], out["incumbent_stats"].get("avg_pnl")), (1.0, 0.5))
+        self.assertEqual(out["verdict"], "promote")
+        self.assertIn("入场率 0.80 低于现役 1.00", out["reason"])
+
+    def test_lower_win_rate_still_blocks(self):
+        """裁定放开的是入场率；胜率低于现役的候选仍不转正（留待用户另行裁定）"""
+        shadow = series(30, 20, 3, "v8")
+        for row in shadow[15:20]:
+            row["cells"][GLASS.C_PNL] = "-1"
+        out = G.shadow_verdict(series(30, 20, 1), self.CAND, shadow)
+        self.assertEqual((out["north_star"]["candidate"], out["candidate_stats"]["win_rate"]), (1.3333, 0.75))
         self.assertEqual((out["verdict"], out["reason"]), ("observe", "继续观察"))
-        out60 = G.shadow_verdict(series(60, 60, 0.5), self.CAND, series(60, 48, 1, "v8"))
-        self.assertEqual(out60["verdict"], "eliminate")
-        self.assertIn("仍未转正", out60["reason"])
+
+    def test_candidate_must_itself_be_profitable(self):
+        """「盈利够」的前提是候选自己在赚钱：现役为负时，亏得比现役少不算盈利"""
+        main = series(30, 15, -1)  # 现役北极星 -0.5
+        out = G.shadow_verdict(main, self.CAND, series(30, 20, -0.1, "v8"))
+        self.assertEqual((out["verdict"], out["reason"]), ("observe", "继续观察"))
+        out = G.shadow_verdict(main, self.CAND, series(30, 20, 0.5, "v8"))
+        self.assertEqual(out["verdict"], "promote")
 
     def test_insufficient_sample_is_observe(self):
         out = G.shadow_verdict(series(10, 5, 1), self.CAND, series(10, 5, 2, "v8"))
         self.assertEqual((out["verdict"], out["sample_ok"]), ("observe", False))
         self.assertIn("样本不足", out["reason"])
+
+    def test_slow_candidate_that_cannot_reach_sample_is_eliminated_at_halfway(self):
+        """入场率不再是门槛后，低入场率候选唯一的拦路石是样本。对照过半（30 日）时按当前节奏到期凑不够 20 笔、
+        且比现役慢一半以上 → 拿不到转正所需的样本，提前淘汰，不白占影子位到第 60 日。
+        哪怕候选北极星更高也一样：20 笔是转正所需的最少样本"""
+        main = series(30, 18, 1)  # 现役 18 笔，北极星 0.60
+        out = G.shadow_verdict(main, self.CAND, series(30, 4, 5, "v8"))  # 候选 4 笔 × +5，北极星 0.67
+        self.assertGreater(out["north_star"]["candidate"], out["north_star"]["incumbent"])
+        self.assertEqual(out["verdict"], "eliminate")
+        self.assertEqual(out["reason"], "对照满 30 个交易日候选入场仅 4 笔（现役同期 18 笔），不到现役的一半；"
+                                       "按此节奏到第 60 个交易日也凑不够 20 笔，拿不到转正所需的样本，按无法取证淘汰")
+
+    def test_slow_candidate_is_kept_when_pace_is_enough_or_incumbent_is_also_slow(self):
+        main = series(30, 18, 1)
+        self.assertEqual(G.shadow_verdict(main, self.CAND, series(30, 10, 5, "v8"))["verdict"], "observe")  # 30 日 10 笔：按节奏正好凑够
+        self.assertEqual(G.shadow_verdict(series(30, 6, 1), self.CAND, series(30, 4, 5, "v8"))["verdict"], "observe")  # 现役也慢：清淡行情不算候选的错
+        partial = series(30, 4, 5, "v8")
+        del partial[14]  # 候选缺一天研判行：缺行另有条款管，不按节奏淘汰
+        self.assertEqual(G.shadow_verdict(main, self.CAND, partial)["verdict"], "observe")
 
     def test_violation_or_missing_rows_eliminate(self):
         shadow = series(30, 20, 2, "v8")

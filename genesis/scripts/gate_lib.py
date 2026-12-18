@@ -628,7 +628,11 @@ def shadow_verdict(main_rows, st, shadow_rows, shadow_format_errors=0):
         higher, lower = (ns_c > 0 and diff >= MARGIN * abs(ns_i) - eps), (ns_c <= ns_i and -diff >= MARGIN * abs(ns_i) - eps)
     else:
         higher, lower = ns_c > 0, ns_c < 0
-    promote = (sample_ok and ns_c > ns_i and higher and er_c >= er_i and wr_c >= wr_i)
+    # 转正条件（用户裁定 2026-12-18：持续盈利是第一指标，盈利够就可以转）：
+    # 样本门槛 + 北极星高于现役且差额达标 + 胜率不低于现役。
+    # 入场率不再是门槛：过滤型候选少出手、每笔更赚，入场率天然低于现役，旧条件（er_c >= er_i）让它们永远无法转正。
+    # 北极星 = 入场率 × 每笔入场平均盈亏，所以入场率更低而北极星高出 20% 的候选，每笔入场平均盈亏必然更高。
+    promote = (sample_ok and ns_c > ns_i and higher and wr_c >= wr_i)
     # 连续多少个对照日（自主台账末行往前数）候选没有研判行
     shadow_days = {row_date(r) for r in cr}
     streak = 0
@@ -649,11 +653,24 @@ def shadow_verdict(main_rows, st, shadow_rows, shadow_format_errors=0):
         # 且候选每个对照日都出了研判行（缺行由上面 MISSING_STREAK 那条管）。
         verdict, reason = "eliminate", (f"对照满 {days} 个交易日候选仍零入场（现役同期入场 {ist['entered']} 笔），"
                                         "拿不到转正所需的样本，按无法取证淘汰")
+    elif (days >= MIN_DAYS and entered_c < MIN_ENTRIES and entered_c * MAX_DAYS < MIN_ENTRIES * days
+          and 2 * entered_c < ist["entered"] and valid <= shadow_days):
+        # 同一个死法的轻症（2026-12-18：用户裁定「入场率不作为转正门槛」，并裁定其余事项按助手建议执行；本条是配套）。
+        # 入场率不再是门槛之后，低入场率候选唯一的拦路石是样本——满 MAX_DAYS 日仍凑不够 MIN_ENTRIES 笔，
+        # 就只能白占影子位到期。对照过半（MIN_DAYS 日）时按当前节奏推算：到期凑不够样本，且比现役慢一半以上
+        # （现役也慢的清淡行情不算候选的错）→ 同样按无法取证淘汰，不必等到第 MAX_DAYS 日。
+        # 全部用整数比较：恰好踩线（30 日 10 笔、恰好现役的一半）不算。
+        verdict, reason = "eliminate", (f"对照满 {days} 个交易日候选入场仅 {entered_c} 笔（现役同期 {ist['entered']} 笔），"
+                                        f"不到现役的一半；按此节奏到第 {MAX_DAYS} 个交易日也凑不够 {MIN_ENTRIES} 笔，"
+                                        "拿不到转正所需的样本，按无法取证淘汰")
     elif promote:
         verdict = "promote"
         gap = diff / abs(ns_i) * 100 if ns_i else None
         reason = (f"北极星 {ns_c:.2f} 对 {ns_i:.2f}，高出 {gap:.0f}%" if gap is not None
-                  else f"北极星 {ns_c:.2f} 对 {ns_i:.2f}") + "，入场率与胜率都不低于现役"
+                  else f"北极星 {ns_c:.2f} 对 {ns_i:.2f}") + "，胜率不低于现役"
+        if er_c < er_i:  # 过滤型候选：如实写明入场率低于现役，以及为什么不拦
+            reason += (f"（入场率 {er_c:.2f} 低于现役 {er_i:.2f}：入场率不作为转正门槛，"
+                       "持续盈利是第一指标——用户裁定 2026-12-18）")
     elif days >= MAX_DAYS:
         verdict, reason = "eliminate", f"对照满 {days} 个交易日仍未转正"
     elif sample_ok and lower:
