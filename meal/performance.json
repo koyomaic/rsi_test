@@ -1,15 +1,15 @@
 {
-  "as_of": "2026-12-16",
+  "as_of": "2026-12-17",
   "contract": "M2705",
-  "trading_days": 1,
-  "signal_days": 1,
-  "entered": 0,
-  "entry_rate": 0.0,
-  "wins": 0,
-  "win_rate": 0,
-  "net_points": 0,
+  "trading_days": 2,
+  "signal_days": 2,
+  "entered": 1,
+  "entry_rate": 0.5,
+  "wins": 1,
+  "win_rate": 1.0,
+  "net_points": 13.0,
   "violation_count": 0,
   "data_missing_days": 0,
   "consecutive_losses": 0,
-  "notes": "逐笔清单（脚本重算）：①12-17(多、2844、2798、2867,v1,待结算)。指标现状：entered=0，win_rate=0，entry_rate=0.0，violation_count=0，consecutive_losses=0，net_points=0。"
+  "notes": "逐笔清单（脚本重算）：①12-17(多、2844、2798、2867,v1,已入场→收盘+13点)；②12-18(多、2853、2810、2876,v1,待结算)。指标现状：entered=1，win_rate=1.0，entry_rate=0.5，violation_count=0，consecutive_losses=0，net_points=13.0。"
 }
