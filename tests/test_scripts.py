@@ -12,6 +12,8 @@
   · 北极星：补充口径（现役单独 / 成本敏感）不改动任何既有字段；成本为 0 时与北极星逐值相等；
     豆粕的成本口径只在显式给成本时多一行，默认输出逐字不变
   · 影子关 / 在岗关：把现行判定规则钉住——规则要变必须连测试一起改（改规则须经用户批准）
+  · 只读诊断（不参与三道关）：因子评分面板的合成与逐因子去掉后的方向；最简平衡表的独立性地图、
+    恒等式复算（周键按 ISO 周对齐、不是 ISO 周的键跳过）、数字只按字面解析、真实快照只读运行
 """
 import contextlib
 import importlib.util
@@ -25,6 +27,7 @@ import sys
 import tempfile
 import unittest
 import warnings
+import datetime as dt
 from unittest import mock
 
 sys.dont_write_bytecode = True
@@ -507,6 +510,268 @@ class G5G6Metrics(unittest.TestCase):
         s = res["summary"]
         self.assertEqual((s["g5"]["valid_days"], s["g5"]["non_neutral"], s["g5"]["correct"]), (2, 2, 2))
         self.assertEqual((s["incomplete"]["count"], s["incomplete"]["reasons"]), (2, {"合约切换": 1, "目标日K缺失": 1}))
+
+
+FS = load("factor_scores_under_test", "genesis/scripts/factor_scores.py")
+PINNED_UNTIL = "20261218"  # 因子面板首批读数钉死的样本窗（目标日 ≤ 当日）；之后的日报只做结构校验
+
+
+class FactorScoresPanel(unittest.TestCase):
+    """因子评分面板（只读诊断，不参与三道关）：合成规则、去掉因子后的原因拆分、原始数值严格抽取、已核对的真实样本"""
+
+    SCORE_HEADER = ("| 因子 | 数据 as_of | 核心观察 | 分数 | 权重 | 来源 | 新鲜度 | 评分理由 |\n"
+                    "|---|---|---|---|---|---|---|---|\n")
+    NEW_STYLE = (  # 新版式：合成块用 score_S / coverage_C；四级标题「合成结果」不是一节的终点，三级标题才是
+        "# 玻璃（FG）研判日报（规格版本：v7）\n\n> 基日 D=2099-01-05（周一），目标交易日 D+1=2099-01-06。\n\n"
+        "## 明日研判\n\n### 基本面因子评分表\n\n" + SCORE_HEADER +
+        "| 库存 | 12-04（全国样本326.55） | 全国样本331.32(11-23)→330.69(11-23)→**326.55(12-04)**，去库停滞 | 0 | 30% | 站点 | fresh | 无趋势 |\n"
+        "| 供给 | 11-27（日熔量13.94） | 日熔量14.03(11-12)→13.99(11-19)→13.94(11-27)连续三期下降 | **+1** | 25% | 站点 | fresh | 连降 |\n"
+        "| 需求 | — | 未取得连续观测数据 | **null** | 25% | — | — | 无序列 |\n"
+        "| 基差/月差 | 12-03 | 沙河基差走弱 | −1 | 20% | 站点 | fresh | 走弱 |\n\n"
+        "**合成结果（判定用未舍入原值）**：\n\n```yaml\n"
+        "score_S: −0.067          # 此处故意写错，面板须报「自报与重算不一致」\n"
+        "coverage_C: 0.75         # 库存0.30+供给0.25+基差0.20（需求null不参与）\n"
+        "fundamental_direction: 中性\n"
+        "confidence: 中           # 基础=中（C=0.75<0.80）\n"
+        "```\n\n### 技术研判\n\n- coverage_C: 0.99（下一节，不得取用）\n")
+    OLD_STYLE = (  # 旧版式：S、C 写成等式链，日期另成一条链
+        "# 玻璃（FG）研判日报\n\n## 明日研判\n\n### 基本面因子评分表（v5 新增子节）\n\n#### 因子评分表\n\n" + SCORE_HEADER +
+        "| 库存 | 11-23 | 连续6周去库（7179.3→6743.1万重箱，累计-436.2）；天数31.7→31.7持平 | 0 | 30% | 站点 | fresh | 天数不降 |\n"
+        "| 供给 | 11-23 | 日熔量14.03→13.99→13.91万吨/日（11-12→11-19→11-23连续两期下降） | +1 | 25% | 站点 | fresh | 连降 |\n"
+        "| 需求 | — | 未取得连续观测数据 | null | 25% | — | — | 无序列 |\n"
+        "| 基差 | 11-24 | 沙河基差持稳 | 0 | 20% | 站点 | fresh | 持稳 |\n\n"
+        "#### 合成结果（按 skill-direction-composer §8.4 计算）\n\n```yaml\n"
+        "fundamental_direction: 偏多    # C=0.75 ≥ 0.60 且 S=0.333 ≥ +0.30 → 偏多（S刚过阈值，极弱偏多）\n"
+        "confidence: 低           # 基础=中（C=0.75<0.80）→ 持仓背离降一级 → 低\n```\n\n"
+        "- C = 0.30 + 0.25 + 0.20 = **0.75**\n"
+        "- S = (0.30×0 + 0.25×(+1) + 0.20×0) / 0.75 = (0 + 0.25 + 0) / 0.75 = 0.25 / 0.75 = **0.333**\n\n"
+        "### 技术研判\n\n- S = 0.99（下一节，不得取用）\n")
+
+    def test_compose_follows_framework_rules(self):
+        # 0 分计入分子与分母，缺失才不计：库存 0 / 供给 +1 / 需求缺失 / 基差 0 → C=0.75、S=1/3，刚过 0.30
+        self.assertEqual(FS.compose({"库存": 0, "供给": 1, "需求": None, "基差": 0}), (0.75, 0.3333, "偏多"))
+        self.assertEqual(FS.compose({"库存": 2, "供给": 1, "需求": 1, "基差": -1}), (1.0, 0.9, "偏多"))
+        self.assertEqual(FS.compose({"库存": None, "供给": None, "需求": -1, "基差": None}), (0.25, -1.0, "中性"))  # 覆盖率不足
+        self.assertEqual(FS.compose(dict.fromkeys(FS.FACTOR_NAMES)), (0, None, "中性"))
+
+    def test_change_kind_separates_coverage_from_threshold(self):
+        padded = {"库存": 0, "供给": 1, "需求": None, "基差": 0}
+        self.assertEqual(FS.change_kind(padded, "库存"), "覆盖率不足")  # 去掉不提供方向的 0 分后跌破 0.60
+        self.assertEqual(FS.informative_coverage(padded), 0.25)  # 只有供给 +1 在提供方向
+        edged = {"库存": 1, "供给": 1, "需求": -1, "基差": 0}       # S=0.30 恰好等于阈值
+        self.assertEqual(FS.compose(edged), (1.0, 0.3, "偏多"))
+        self.assertEqual(FS.change_kind(edged, "库存"), "方向分越过阈值")  # 覆盖率仍够，方向分跌回阈值内
+        self.assertIsNone(FS.change_kind(edged, "基差"))
+
+    def test_parse_report_new_and_old_styles(self):
+        new = FS.parse_report(self.NEW_STYLE, "20990106.md")
+        self.assertEqual(new["scores"], {"库存": 0, "供给": 1, "需求": None, "基差": -1})
+        self.assertEqual(new["reported"], {"S": -0.067, "C": 0.75, "direction": "中性", "confidence": "中"})
+        self.assertEqual(FS.compose(new["scores"]), (0.75, 0.0667, "中性"))
+        self.assertEqual((new["raw"]["inventory_t"]["value"], new["raw"]["inventory_t"]["as_of"]), (326.55, "12-04"))
+        melt = new["raw"]["daily_melt"]
+        self.assertEqual((melt["value"], melt["prev"], melt["chain_length"], melt["as_of"]), (13.94, 13.99, 3, "11-27"))
+        self.assertIsNone(new["raw"]["sales_ratio"]["value"])
+        old = FS.parse_report(self.OLD_STYLE, "20991125.md")
+        self.assertEqual((old["reported"]["S"], old["reported"]["C"], old["reported"]["direction"], old["reported"]["confidence"]),
+                         (0.333, 0.75, "偏多", "低"))
+        self.assertIsNone(old["raw"]["inventory_t"]["value"])  # 万重箱不是万吨，不换算、留空并写明原因
+        self.assertIn("万重箱", old["raw"]["inventory_t"]["reason"] + old["raw"]["inventory_t"].get("note", ""))
+        self.assertEqual((old["raw"]["daily_melt"]["value"], old["raw"]["daily_melt"]["as_of"]), (13.91, "11-23"))
+        self.assertEqual((new["problems"], old["problems"]), ([], []))
+
+    def test_raw_values_are_strict(self):
+        loose = FS.raw_values({"库存": "库存337.32万吨", "供给": "在产产能13.85万吨", "需求": "深加工订单天数10.2天"})
+        self.assertIsNone(loose["inventory_t"]["value"])  # 没有「全国样本」词头
+        self.assertIsNone(loose["daily_melt"]["value"])
+        self.assertIsNone(loose["sales_ratio"]["value"])
+        ratio = FS.raw_values({"需求": "销产比 …103→100→88(12-06)→**100(12-07，+12)**"})["sales_ratio"]
+        self.assertEqual((ratio["value"], ratio["as_of"]), (100, "12-07"))
+        pct = FS.raw_values({"需求": "销产比103%(as_of=12-01,+9↑)波动无趋势"})["sales_ratio"]
+        self.assertEqual((pct["value"], pct["as_of"]), (103, "12-01"))
+        melt = FS.raw_values({"供给": "日熔量 14.03→…→13.85→13.79 六期连降"})["daily_melt"]
+        self.assertEqual((melt["value"], melt["prev"], melt["chain_length"]), (13.79, 13.85, 3))
+        self.assertIn("下限", melt["note"])
+        mismatch = FS.raw_values({"供给": "日熔量14.03→13.99→13.91万吨/日（11-12→11-23）"})["daily_melt"]
+        self.assertIsNone(mismatch["as_of"])  # 日期链与数字链不等长，不配对
+
+    def test_compute_flags_inconsistent_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in (("20990106.md", self.NEW_STYLE), ("20991125.md", self.OLD_STYLE)):
+                with open(os.path.join(tmp, name), "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            res = FS.compute(tmp, G.JOURNAL, os.path.join(tmp, "none.json"))
+        self.assertEqual([d["consistent"] for d in res["days"]], [False, True])
+        self.assertEqual(len(res["problems"]), 1)
+        self.assertIn("自报合成与重算不一致", res["problems"][0]["problem"])
+        self.assertEqual(res["summary"]["prior_accuracy_1d"]["available"], False)
+        self.assertEqual([r["target_date"] for r in FS.panel_rows(res)], ["20990106", "20991125"])
+
+    def test_prior_accuracy_compares_with_always_long(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "metrics.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"days": [
+                    {"file": "a.md", "base_close": 100, "target": {"c": 101}},
+                    {"file": "b.md", "base_close": 100, "target": {"c": 99}},
+                    {"file": "c.md", "base_close": 100, "target": {"c": 100}},  # 平盘：涨跌都不算对
+                    {"file": "d.md", "base_close": 100, "target": {"c": 102}},
+                    {"file": "e.md", "base_close": None, "target": None}]}, fh)  # 没有可比价格
+            days = [{"file": f, "reported": {"direction": d}} for f, d in
+                    [("a.md", "偏多"), ("b.md", "偏多"), ("c.md", "偏多"), ("d.md", "偏多"), ("e.md", "偏多"), ("f.md", "中性")]]
+            res = FS.prior_accuracy(days, path)
+        self.assertEqual((res["non_neutral"], res["priced"], res["correct"], res["accuracy"]), (5, 3, 2, 0.6667))
+        self.assertEqual((res["always_long_correct"], res["always_long_accuracy"]), (2, 0.6667))  # 从不看空 → 不可能高于基线
+        self.assertIn("2 天没有可比价格", res["reason"])
+
+    def test_prior_vs_trades_groups_by_target_date(self):
+        def line(date, direction, pnl):
+            entered = pnl is not None
+            cells = [date, "FG2703", direction, "878", "858", "886", "daily/x.md", "v7", "已入场" if entered else "观望",
+                     "880" if entered else "—", "目标" if entered else "—", "886" if entered else "—",
+                     "%+g" % pnl if entered else "—", "否", "备注"]
+            return GLASS.journal_row_line(cells)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "journal.md")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(HEADER + line("2099-01-06", "多", 5) + "\n" + line("2099-01-07", "空", -3) + "\n"
+                         + line("2099-01-08", "多", 1) + "\n" + line("2099-01-09", "观望", None) + "\n")
+            days = [{"target_date": t, "reported": {"direction": d}} for t, d in
+                    [("20990106", "偏多"), ("20990107", "偏多"), ("20990108", "中性"), ("20990109", "偏多"), ("20990110", "偏多")]]
+            got = FS.prior_vs_trades(days, path)
+        pick = lambda g: (g["signals"], g["entered"], g["wins"], g["net_points"], g["win_rate"])  # noqa: E731
+        self.assertEqual(pick(got["同向"]), (1, 1, 1, 5.0, 1.0))
+        self.assertEqual(pick(got["反向"]), (1, 1, 0, -3.0, 0.0))
+        self.assertEqual(pick(got["观望"]), (1, 0, 0, 0.0, None))
+        self.assertEqual(pick(got["先验中性或无表"]), (1, 1, 1, 1.0, 1.0))
+
+    def test_real_reports_pinned_window(self):
+        """真实日报（目标日 ≤ 2026-12-18）：19 份评分表全部与自报合成一致；已核对的分布钉死"""
+        res = FS.compute()
+        days = [d for d in res["days"] if d["target_date"] <= PINNED_UNTIL]
+        self.assertEqual(len(days), 19)
+        self.assertTrue(all(d["consistent"] for d in days), [d["file"] for d in days if not d["consistent"]])
+        self.assertEqual([d["scores"]["库存"] for d in days], [0] * 19)  # 库存天数无新值 → 19 天全是 0
+        self.assertEqual([d["scores"]["供给"] for d in days], [1] * 19)  # 日熔量连降 → 19 天全是 +1
+        reported = [d["reported"]["direction"] for d in days]
+        self.assertEqual((reported.count("偏多"), reported.count("偏空"), reported.count("中性")), (12, 0, 7))
+        directional = [d for d in days if d["recomputed"]["direction"] != "中性"]
+        self.assertEqual([d["target_date"] for d in directional if d["informative_coverage"] < FS.MIN_COVERAGE],
+                         [d["target_date"] for d in directional])  # 12 个方向日全部靠 0 分的库存撑住覆盖率
+        a = FS.prior_accuracy(days, None)
+        self.assertEqual((a["non_neutral"], a["priced"], a["correct"], a["always_long_correct"]), (12, 9, 7, 7))
+        last = {r["target_date"]: r for r in FS.panel_rows(res)}[PINNED_UNTIL]
+        self.assertEqual((last["inventory_t"], last["inventory_t_as_of"], last["daily_melt"], last["sales_ratio"]),
+                         (326.55, "12-14", 13.79, 104))
+
+    def test_cli_runs(self):
+        for extra in ([], ["--json"]):
+            run = subprocess.run([sys.executable, "-B", "genesis/scripts/factor_scores.py", *extra],
+                                 cwd=ROOT, capture_output=True, text=True, timeout=60)
+            self.assertEqual(run.returncode, 0, run.stderr)
+        res = json.loads(run.stdout)
+        self.assertEqual(res["summary"]["consistency"]["checked"], res["summary"]["with_table"])  # 每份评分表都取到 S
+        self.assertGreaterEqual(res["summary"]["with_table"], 19)
+        self.assertIn("不参与三道关", res["note"])
+
+
+BT = load("balance_table_under_test", "genesis/scripts/balance_table.py")
+
+
+class BalanceTable(unittest.TestCase):
+    """最简平衡表（只读诊断，不参与三道关）：周键容错、恒等式复算、样本口径配对；原始数值只做严格抽取"""
+
+    INV, PROD, DEM = BT.CARD_INVENTORY, BT.CARD_PRODUCTION, BT.CARD_DEMAND
+    MONDAYS = [dt.date(2025, 10, 27) + dt.timedelta(days=7 * i) for i in range(8)]      # 2025 年 ISO 第 44–51 周的周一
+    STOCK = [100.0, 103.5, 101.0, 104.2, 103.9, 103.9]          # 周变化 +3.5、−2.5、+3.2、−0.3、0.0，各不相同
+    CHANGES = [b - a for a, b in zip(STOCK, STOCK[1:])]
+
+    def weekly(self, lead, gap=False):
+        """合成周度数据（周键、库存都换成 ISO 周一，便于推出预期）：
+        上游表需按「供应 − Δ库存 ÷ 7」倒推，但周键比库存所在的 ISO 周早 lead 周；另放一个 2025 年不存在的第 53 周"""
+        inventory = {d.isoformat(): v for d, v in zip(self.MONDAYS[1:], self.STOCK)}
+        if gap:      # 少记一周（如假期）：相隔 14 天的两点不算周变化
+            inventory.pop(self.MONDAYS[3].isoformat())
+        supply, demand = {}, {}
+        for i, delta in enumerate(self.CHANGES):
+            key = "%d年第%d周" % self.MONDAYS[i + 2 - lead].isocalendar()[:2]
+            supply[key], demand[key] = 293.0, round(293.0 - delta / 7, 2)
+        key = "%d年第%d周" % self.MONDAYS[1 - lead].isocalendar()[:2]   # 没有前一周库存可比的一周
+        supply[key], demand[key] = 293.0, 293.0
+        supply["2025年第53周"] = demand["2025年第53周"] = 293.0
+        return {"序列": {"供应": supply, "上游表需": demand}}, {"序列": {"全国库存": inventory}}
+
+    def test_national_identity_follows_the_alignment_and_skips_bad_keys(self):
+        for lead in (0, 1):
+            for gap in (False, True):
+                with self.subTest(lead=lead, gap=gap):
+                    sd, inv = self.weekly(lead, gap)
+                    res = BT.national_identity(sd["序列"], inv["序列"])
+                    rows = {r["shift"]: r for r in res["shifts"]}
+                    self.assertEqual(res["unmapped_keys"], ["2025年第53周"])              # 认不出的周键跳过并计数
+                    self.assertEqual(res["net_weeks"], 6)
+                    self.assertEqual(res["change_weeks"], 3 if gap else 5)                # 相隔 14 天的两点不算周变化
+                    self.assertEqual(rows[-lead]["n"], res["change_weeks"])               # 多错开一周，首（末）周就配不上
+                    self.assertEqual(rows[0 if lead else -1]["n"], res["change_weeks"] - lead)
+                    self.assertEqual(res["adjacent_shifts"], [-1, 0])
+                    if gap:
+                        continue
+                    self.assertEqual((rows[-lead]["n"], rows[-lead]["within_tol"]), (5, 5))  # 对齐正确的偏移：逐周吻合
+                    self.assertEqual(rows[0 if lead else -1]["within_tol"], 0)           # 错开一周：一个都不吻合
+                    self.assertEqual((res["within_tol_adjacent"], res["n_adjacent"]), (5, 5))
+                    self.assertAlmostEqual(res["std_change"], (sum((c - 0.78) ** 2 for c in self.CHANGES) / 4) ** 0.5, places=9)
+
+    def test_sample_identity_pairs_by_data_date_and_never_guesses(self):
+        snapshots = {
+            "2026-11-09": {self.INV: {"值": "337.69", "环比": "-7.29 ↓", "数据日期": "2026-11-09"}},
+            "2026-11-12": {self.PROD: {"值": "14.03", "环比": "0.00", "数据日期": "2026-11-12"},
+                           self.DEM: {"值": "15.07", "环比": "-0.07 ↓", "数据日期": "2026-11-12"}},
+            "2026-12-10": {self.PROD: {"值": "13.99", "环比": "0", "数据日期": "2026-12-10"},
+                           self.DEM: {"值": "14.04", "环比": "0", "数据日期": "2026-12-10"}},
+            "2026-12-17": {self.PROD: {"值": "—", "环比": "0", "数据日期": "2026-12-17"},
+                           self.DEM: {"值": "14.04", "环比": "0", "数据日期": "2026-12-17"}},
+        }
+        res = BT.sample_identity(snapshots)
+        first, second = res["rows"]
+        self.assertEqual((first["implied_change"], first["residual"], first["matches"]), (-7.28, 0.01, True))
+        self.assertEqual((first["inventory_date"], first["gap_days"]), ("2026-11-09", 3))
+        self.assertIn("没有样本库存快照", second["note"])                           # 配不上就留空并写明原因
+        self.assertNotIn("residual", second)
+        self.assertEqual((res["n_computable"], res["n_comparable"], res["n_matched"]), (2, 1, 1))
+
+    def test_profile_and_number_parsing_are_literal(self):
+        self.assertEqual([BT.parse_number(x) for x in ("337.69", "-7.29 ↓", "102%", "+8 ↑", 939)],
+                         [337.69, -7.29, 102.0, 8.0, 939.0])
+        for bad in ("1,234.5", "约 300", "329-331", "—", "", None, True):
+            self.assertIsNone(BT.parse_number(bad), bad)
+        self.assertIsNone(BT.monday_of(2025, 53))                 # 2024、2025 年都只有 52 个 ISO 周
+        self.assertIsNone(BT.monday_of(2024, 53))
+        self.assertEqual(BT.monday_of(2026, 53), dt.date(2026, 12, 28))
+        week = BT.profile("测试", {"2025年第2周": 7.0, "2025年第53周": 5.0, "2025年第1周": 5.0}, "单位")
+        self.assertEqual((week["key_kind"], week["first_key"], week["last_key"]), ("week", "2025年第1周", "2025年第53周"))
+        self.assertEqual((week["keys_not_iso_week"], week["n_at_min"]), (["2025年第53周"], 2))
+        self.assertEqual((week["longest_identical_run"], week["longest_run_keys"]), (1, ("2025年第1周", "2025年第1周")))   # 按时间先后数：5、7、5
+        self.assertIn(3, week["missing_week_numbers"]["2025"])
+        day = BT.profile("测试", {"2026-11-09": 337.69, "2026-11-12": 337.69, "2026-11-19": 337.32, "无法识别": 1.0}, "单位")
+        self.assertEqual((day["key_kind"], {k: v for k, v in day["weekday_counts"].items() if v}),
+                         ("date", {"一": 1, "四": 2, "无法识别": 1}))
+        self.assertEqual((day["min"], day["max"], day["n_at_min"], day["longest_identical_run"]), (1.0, 337.69, 1, 2))
+        self.assertEqual(day["longest_run_keys"], ("2026-11-09", "2026-11-12"))
+
+    def test_real_snapshot_runs_read_only(self):
+        if not os.path.exists(BT.DEFAULT_DIR):
+            self.skipTest("没有导入数据")
+        res = BT.compute()
+        self.assertEqual(len(res["independence"]), 6)
+        self.assertEqual(res["national_identity"]["unmapped_keys"], ["2022年第53周", "2022年第54周", "2024年第53周"])
+        self.assertEqual((res["sample_identity"]["n_computable"], res["sample_identity"]["n_matched"]), (2, 1))
+        self.assertEqual([r["derivation"] for r in res["independence"] if r["name"] == "上游表需"], ["派生量：由库存变化倒推"])
+        self.assertIn("不参与三道关", res["note"])
+        for extra in ([], ["--json"]):
+            run = subprocess.run([sys.executable, "-B", "genesis/scripts/balance_table.py", *extra],
+                                 cwd=ROOT, capture_output=True, text=True, timeout=60)
+            self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["national_identity"]["net_weeks"], 253)
 
 
 if __name__ == "__main__":
