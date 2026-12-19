@@ -1,7 +1,7 @@
 {
   "schema": "genesis.registry/1",
   "note": "注册表只追加记录，不篡改历史。回滚通过追加 rollback 记录实现。",
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-19",
   "agents": {
     "genesis": [
       {
@@ -220,8 +220,8 @@
         "goal": "豆粕(M)期货每个交易日产出区间研判、多空方向与可入场策略(触发/止损/目标)，按日结算达成胜率>85%、入场率>=80%、零扛单违规",
         "metrics": "M1 每交易日存在 meal/daily/YYYYMMDD.md；M2 performance.json 的 win_rate>0.85 且与 journal 逐笔一致（lint_meal.py PASS）；M3 entry_rate>=0.80（严格口径=触发价实际被触及，entered/trading_days）；M4 violation_count=0 且台账无止损被触及未离场条目；M5 数据源稳定性（meal_data.py 源状态 FAIL 数）",
         "eval": null,
-        "note": "用户授权「豆粕，要在RSI的进化下」（2026-12-16），数据条件「找到另外三个就开工」已满足。按 genesis/goals.md「新建智能体的首个版本直接登记为现役，作为此后比较的基线」登记为 active 基线，非 probation——它不是从现役版本迭代出来的候选，没有可比的前代。L0 结算规则与 15 列台账口径逐字借自 glass；移仓换月纪律借自 glass v8；数据源为新浪/东财/生意社/搜猪/USDA PSD（USDA 腿走 mihomo 代理），大商所官方直连与代理均不可达故席位腿缺失，钢联禁用。运行区 meal/ 与 glass/ 完全平行；北极星读数用 meal/scripts/north_star_meal.py（同口径），未改动 gate_lib.py/north_star.py/deploy.py——豆粕的三道关脚本（meal_gate）尚未建立，故 v1 只作基线，任何 v2 候选在 meal_gate 落地前不得进入影子对照。台账 0 行、无样本，expected 不预付收益。",
-        "gate": "none",
+        "note": "用户授权「豆粕，要在RSI的进化下」（2026-12-16），数据条件「找到另外三个就开工」已满足。按 genesis/goals.md「新建智能体的首个版本直接登记为现役，作为此后比较的基线」登记为 active 基线，非 probation——它不是从现役版本迭代出来的候选，没有可比的前代。L0 结算规则与 15 列台账口径逐字借自 glass；移仓换月纪律借自 glass v8；数据源为新浪/东财/生意社/搜猪/USDA PSD（USDA 腿走 mihomo 代理），大商所官方直连与代理均不可达故席位腿缺失，钢联禁用。运行区 meal/ 与 glass/ 完全平行；北极星读数用 meal/scripts/north_star_meal.py（同口径），未改动 gate_lib.py/north_star.py/deploy.py——豆粕的三道关脚本（meal_gate）尚未建立，故 v1 只作基线，任何 v2 候选在 meal_gate 落地前不得进入影子对照。台账 0 行、无样本，expected 不预付收益。2026-12-19 用户批准接入三道关（原话「要接入，以后新产品接入自动立项」）：gate 流转为 meal-gate，v2 候选自即日起可入影子对照。判定脚本 genesis/scripts/meal_gate.py（另写、additive，不 import 也不改动 deploy.py/gate_lib.py/north_star.py，数据口径用 meal/scripts/lib_meal.py），影子证据落 genesis/shadow-meal/，影子工作区在仓库之外；调度钩子 jobs/meal_shadow.sh 由 meal_pipeline.sh 两处调用（取槽前 --verify-only 预检、播报后嵌套完整影子步骤）。v1 基线只有 sha256_spec 锚点、没有存档：verify 按锚点核对，首次版本退役时由脚本补存档",
+        "gate": "meal-gate",
         "trigger": "baseline",
         "sha256_spec": "e5d3bdf28b56768e0d71f294638da4068aa6fbe1e2baaef4ae2837aba401763f"
       }
